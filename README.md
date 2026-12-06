@@ -6,7 +6,7 @@ hero sprites from the community, five more ending songs and a bigger end-of-game
 and keeps everything else from the main randomizer exactly as it was. If you want the official,
 tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 
-**Play it here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
+**Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
 Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.0`.
