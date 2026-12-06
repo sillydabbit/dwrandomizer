@@ -2120,9 +2120,9 @@ void setup_expansion(dw_rom *rom)
      * expansion offset 0x7f00 that this fills in. */
     write_spell_levels(rom);
 
-    /* magic_key_row, at $bf0a in bank 4: the KEY ITEMS page lists the Magic
-     * Key in place of Fighter's Ring, unless No Keys has taken every key out
-     * of the game. Also must follow fill_expansion(). */
+    /* magic_key_row, at $bf0a in bank 4: the KEY ITEMS page also lists the
+     * Magic Key, unless No Keys has taken every key out of the game. The page
+     * has 10 rows, so Fighter's Ring gives way only when all 11 were acquired. Also must follow fill_expansion(). */
     rom->expansion[0x7f0a] = NO_KEYS(rom) ? 0 : 1;
 
     int track = mt_rand(0, track_count - 1);
