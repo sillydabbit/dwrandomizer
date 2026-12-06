@@ -50,7 +50,7 @@ static void code_patches(dw_rom *rom)
         0xf0, 0x07,       /*             beq b3_d9c7                         */
         0xc9, 0x03,       /*             cmp #$03                            */
         0xf0, 0x03,       /*             beq b3_d9c7                         */
-        0x4c, 0xc6, 0xda  /*             jmp no_stairs                       */
+        0x4c, 0xca, 0xda  /*             jmp no_stairs                       */
     );
 
     vpatch(rom, 0x0da06,   11,
@@ -64,17 +64,25 @@ static void code_patches(dw_rom *rom)
         0xf0, 0x04,       /*             beq +                               */
         0xc9, 0x0f,       /*             cmp #15                             */
         0x90, 0xa8,       /*             bcc b3_da55                         */
-        0xae, 0x2f, 0x66, /*         +   ldx $6680                           */
+        0xae, 0x2f, 0x66, /*         +   ldx $662f                           */
         0xa9,  0x02,      /*             lda #$02                            */
         0x4c, 0xe2, 0xd9, /*             jmp b3_d9e2                         */
                           /*                                                 */
                           /* save_entry_pos:                                 */
+                          /* Remembers the warp taken into a dungeon from    */
+                          /* the overworld or a town. Charlock's two town-   */
+                          /* style floors (2, 6) are part of the dungeon:    */
+                          /* with the stairs shuffled the throne room's      */
+                          /* stair can be a warp's start, and saving it sent */
+                          /* OUTSIDE back to that stair.                     */
         0xa5, 0x45,       /*             lda MAP_INDEX                       */
         0xc9, 0x02,       /*             cmp #2                              */
+        0xf0, 0x0b,       /*             beq +                               */
+        0xc9, 0x06,       /*             cmp #6                              */
         0xf0, 0x07,       /*             beq +                               */
         0xc9, 0x0f,       /*             cmp #15                             */
         0xb0, 0x03,       /*             bcs +                               */
-        0x8e, 0x2f, 0x66, /*             stx $6680                           */
+        0x8e, 0x2f, 0x66, /*             stx $662f                           */
         0xbd, 0x61, 0xf4, /*         +   lda tab_warp_to,x                   */
         0x60,             /*             rts                                 */
                           /*                                                 */
@@ -84,8 +92,8 @@ static void code_patches(dw_rom *rom)
         0x20, 0xcb, 0xc7, /*             jsr b3_c7cb                         */
         0x0d,             /*             hex 0d   ; no stairs here           */
         0x4c, 0xd9, 0xcf, /*             jmp b3_cfd9                         */
-        0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,
-        0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff
+        0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,
+        0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff
     );
 }
 
