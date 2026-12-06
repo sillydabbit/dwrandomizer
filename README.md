@@ -8,14 +8,25 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 
 **Play it here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
-The new options are mixed into the tabs where they fit best (Features, Shortcuts, Challenge,
-Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.1.0`.
+The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.0`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
 you start.
 
 ## New features ##
+
+#### Stair Shuffle: Hard Mode ####
+*Gameplay tab, under Stair Shuffle*
+
+Cave entrances can lead to any floor of any dungeon instead of their own first floor - Charlock's
+caves included, but never Charlock itself. Every chest stays reachable, and the Dragonlord can
+still be reached from Charlock. The spoiler log says which floor each entrance lands on.
+
+It only applies when the stairs are shuffled: it's greyed out unless Stair Shuffle is on, and it
+does nothing if a random Stair Shuffle rolls off. Based on mcgrew's unreleased Stair Shuffle
+rework.
 
 #### Progressive Equipment ####
 *Challenge tab*
@@ -133,6 +144,8 @@ These bugs from the main randomizer are fixed here:
 - **Play Time hundredths:** the ending's Play Time could only show 59 of the 100 hundredths of a
   second.
 - **Flash carts** couldn't open their in-game menu on the credits and stats screens.
+- **OUTSIDE in Charlock with Stair Shuffle** could put you back on the throne room's stairs instead
+  of outside Charlock, once you had climbed those stairs.
 
 ## Known Issues ##
 
