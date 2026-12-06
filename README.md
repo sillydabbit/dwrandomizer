@@ -20,9 +20,10 @@ you start.
 #### Stair Shuffle: Hard Mode ####
 *Gameplay tab, under Stair Shuffle*
 
-Cave entrances can lead to any floor of any dungeon instead of their own first floor - Charlock's
-caves included, but never Charlock itself. Every chest stays reachable, and the Dragonlord can
-still be reached from Charlock. The spoiler log says which floor each entrance lands on.
+Cave entrances can lead to any floor of any dungeon instead of their own first floor. Charlock's
+underground floors are included, but never its throne room or top floor (unless Short Charlock is
+on). Every chest stays reachable, and the Dragonlord can still be reached from Charlock. The
+spoiler log says which floor each entrance lands on.
 
 It only applies when the stairs are shuffled: it's greyed out unless Stair Shuffle is on, and it
 does nothing if a random Stair Shuffle rolls off. Based on mcgrew's unreleased Stair Shuffle
@@ -109,8 +110,9 @@ After the credits, three new pages join the stats loop:
 
 - **KEY ITEMS / TIME** - each key item you found and the play time you first picked it up, in the
   order you found them. Your route through the seed, at a glance. When the seed has Magic Keys,
-  the **Magic Key** takes the Fighter's Ring's row: its time is when you first left the throne
-  room with a key in hand, or else the first key you got after that.
+  the **Magic Key** is listed too. The recorded time is when you first leave the throne room
+  holding a key. If you leave without one, it's when Magic Key first lands in your inventory. The
+  page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
 - **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
 
