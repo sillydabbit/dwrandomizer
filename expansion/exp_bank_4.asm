@@ -28,7 +28,9 @@
     HOURS          .dsb 1
 .ende
 .enum $60
-    SORT_LIST      .dsb 10 ; item discovery timestamps: sorted slot indices
+    SORT_LIST      .dsb 11 ; item discovery timestamps: sorted slot indices
+                           ; (11: all items + the Magic Key, before the
+                           ; Fighter's Ring is dropped to fit 10 rows)
     SORT_COUNT     .dsb 1
     SORT_ROW       .dsb 1
     NAME_PTR       .dsb 2
@@ -488,11 +490,18 @@ add_stats_addr:             ; adds A to the script pointer
 ;     7   Staff of Rain        inventory
 ;     8   Rainbow Drop         inventory (NPC grant)
 ;     9   Fighter's Ring       inventory
+;    10   Magic Key            KEY_TIME (exp_throne_exit / exp_key_gained)
 ;
-; To add an item: bump ITEM_ROW_COUNT, append to SLOT_OFFSET, name_offset
-; and item_names here, add its id to item_slot_table in bank_3_patch.asm,
-; and widen SORT_LIST in the zero-page enum. A page holds 10 rows at the
-; current double spacing, so an 11th needs a second page or tighter rows.
+; Slot 10, the Magic Key, is listed only when magic_key_row is set - which
+; setup_expansion() does unless No Keys is on. Its time is KEY_TIME, outside
+; the ten ITEM_TIMES slots; SLOT_OFFSET reaches it by offset like any other
+; slot. The page holds 10 rows, so when all 11 slots were acquired the
+; Fighter's Ring is left out (user, 2026-12-06); otherwise it is listed.
+;
+; To add an item: append to SLOT_OFFSET, name_offset and item_names here,
+; add its id to item_slot_table in bank_3_patch.asm, widen SORT_LIST in the
+; zero-page enum, and decide which row gives way. A page holds 10 rows at
+; the current double spacing (ITEM_ROW_COUNT).
 
 ; ITEM_TIMES is declared in bank_0.asm (shared constants, included first).
 ITEM_ROW_ADDR  EQU $2102   ; first item row, name column (row 8, col 2)
@@ -509,11 +518,15 @@ ROW_TAIL_WIDTH EQU 2       ; cols 28-29, the columns after the time. Written as
                            ;   item row:      18 + 2     + 8 + 2 = ITEM_ROW_WIDTH
                            ;   spell row: 9 + 4 + 4 + 3 + 8 + 2 = ITEM_ROW_WIDTH
 
-SLOT_OFFSET:               ; slot -> byte offset into ITEM_TIMES (slot * 3)
-    .db 0, 3, 6, 9, 12, 15, 18, 21, 24, 27
+RING_SLOT      EQU 9
+KEY_SLOT       EQU 10
+
+SLOT_OFFSET:               ; slot -> byte offset from ITEM_TIMES (slot * 3;
+                           ; the Magic Key's KEY_TIME lies further on)
+    .db 0, 3, 6, 9, 12, 15, 18, 21, 24, 27, KEY_TIME - ITEM_TIMES
 
 name_offset:               ; slot -> byte offset into item_names (slot * 18)
-    .db 0, 18, 36, 54, 72, 90, 108, 126, 144, 162
+    .db 0, 18, 36, 54, 72, 90, 108, 126, 144, 162, 180
 
 item_names:
     .db "Erdrick's Sword   "
@@ -526,6 +539,7 @@ item_names:
     .db "Staff of Rain     "
     .db "Rainbow Drop      "
     .db "Fighter's Ring    "
+    .db "Magic Key         "
 
 ; *** Spell acquisition page ***
 ; Same shape as the item page: 10 rows on the same grid, under the header
@@ -895,13 +909,12 @@ render_item_times:            ; entry point for the INSTR_ITEM_TIMES opcode.
                               ; Builds the list of acquired slots, sorts it by
                               ; timestamp, then draws ITEM_ROW_COUNT full-width
                               ; rows.
-    ; --- build the unsorted list of acquired slots ---
+    ; --- build the unsorted list of acquired slots, in slot order ---
     lda #0
     sta CUR_SLOT
     sta SORT_COUNT
 @build_loop:
-    lda CUR_SLOT
-    tax
+    ldx CUR_SLOT
     lda SLOT_OFFSET,x
     tax
     lda ITEM_TIMES,x
@@ -915,8 +928,20 @@ render_item_times:            ; entry point for the INSTR_ITEM_TIMES opcode.
 @build_skip:
     inc CUR_SLOT
     lda CUR_SLOT
-    cmp #ITEM_ROW_COUNT
-    bne @build_loop
+    cmp #KEY_SLOT
+    bcc @build_loop           ; slots 0-9: always
+    bne @build_done           ; past the Magic Key's slot
+    lda magic_key_row
+    bne @build_loop           ; slot 10 only when keys are on
+@build_done:
+    ; --- 11 acquired = every slot, in slot order: drop the Fighter's Ring ---
+    lda SORT_COUNT
+    cmp #ITEM_ROW_COUNT+1
+    bne @fits
+    lda #KEY_SLOT             ; SORT_LIST[9] is the ring, [10] the key
+    sta SORT_LIST+RING_SLOT
+    dec SORT_COUNT
+@fits:
 
     ; --- insertion sort SORT_LIST[0..SORT_COUNT-1], earliest time first ---
     lda SORT_COUNT
@@ -1952,5 +1977,11 @@ spell_level_table:     ; spell index -> the level at which that spell is learned
                        ; seed - Permanent Repel and No Hurtmore set the level to
                        ; 255, so those bits never appear in the stats table.
     .db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+magic_key_row:         ; $bf0a, expansion offset 0x7f0a. Nonzero = the KEY
+                       ; ITEMS page also lists the Magic Key (Fighter's Ring
+                       ; gives way only when all 11 items were acquired).
+                       ; Set by setup_expansion() unless No Keys is on.
+    .db 0
 
 .org $c000

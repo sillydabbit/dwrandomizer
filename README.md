@@ -2,20 +2,32 @@
 
 This is an unofficial fork of [mcgrew's Dragon Warrior Randomizer](https://github.com/mcgrew/dwrandomizer),
 built on its 3.0.4 code. It adds a few new options, a spoiler log with an optional map, 53 more
-hero sprites from the community and a bigger end-of-game stats screen, and keeps everything else
-from the main randomizer exactly as it was. If you want the official, tuned experience, use
-[dwrandomizer.com](https://dwrandomizer.com/release).
+hero sprites from the community, five more ending songs and a bigger end-of-game stats screen,
+and keeps everything else from the main randomizer exactly as it was. If you want the official,
+tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 
-**Play it here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
+**Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
-The new options are mixed into the tabs where they fit best (Features, Shortcuts, Challenge,
-Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.1.0`.
+The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.0`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
 you start.
 
 ## New features ##
+
+#### Stair Shuffle: Hard Mode ####
+*Gameplay tab, under Stair Shuffle*
+
+Cave entrances can lead to any floor of any dungeon instead of their own first floor. Charlock's
+underground floors are included, but never its throne room or top floor (unless Short Charlock is
+on). Every chest stays reachable, and the Dragonlord can still be reached from Charlock. The
+spoiler log says which floor each entrance lands on.
+
+It only applies when the stairs are shuffled: it's greyed out unless Stair Shuffle is on, and it
+does nothing if a random Stair Shuffle rolls off. Based on mcgrew's unreleased Stair Shuffle
+rework.
 
 #### Progressive Equipment ####
 *Challenge tab*
@@ -97,7 +109,10 @@ just generated, and only if that ROM was made with the spoiler log on.
 After the credits, three new pages join the stats loop:
 
 - **KEY ITEMS / TIME** - each key item you found and the play time you first picked it up, in the
-  order you found them. Your route through the seed, at a glance.
+  order you found them. Your route through the seed, at a glance. When the seed has Magic Keys,
+  the **Magic Key** is listed too. The recorded time is when you first leave the throne room
+  holding a key. If you leave without one, it's when Magic Key first lands in your inventory. The
+  page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
 - **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
 
@@ -107,6 +122,15 @@ of the 100.
 ![KEY ITEMS / TIME](docs/images/stats-key-items.png)
 ![SPELL / LEVEL / TIME](docs/images/stats-spells.png)
 ![SPELL USAGE / OTHER STATS](docs/images/stats-other.png)
+
+#### More ending music ####
+*Always on*
+
+Five more songs join the music the credits and stats screens pick from, now 24 in all:
+**Ocean Waves**, **Inner Mountains** and **Tower in the Sky** from *Crystalis*, and the ending
+themes of *The Legend of Zelda* and *Zelda II: The Adventure of Link*. Each one loops cleanly,
+and the Zelda ending plays its opening once before looping. As before, the song is picked at
+random each time you generate a ROM; it isn't part of the seed or the flags.
 
 ## Fixed in this edition ##
 
@@ -122,6 +146,8 @@ These bugs from the main randomizer are fixed here:
 - **Play Time hundredths:** the ending's Play Time could only show 59 of the 100 hundredths of a
   second.
 - **Flash carts** couldn't open their in-game menu on the credits and stats screens.
+- **OUTSIDE in Charlock with Stair Shuffle** could put you back on the throne room's stairs instead
+  of outside Charlock, once you had climbed those stairs.
 
 ## Known Issues ##
 
