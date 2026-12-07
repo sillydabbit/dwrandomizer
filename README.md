@@ -9,7 +9,7 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 **Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
-Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.0`.
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.1`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
@@ -99,9 +99,11 @@ in the game's own graphics:
 
 The seed, flags and checksum are printed along the bottom.
 
-It's greyed out until Spoiler Log is ticked, and off by default. It's a setting, not a flag, so it
-doesn't change the seed, the checksum or shared links. The map is only ever drawn for the ROM you
-just generated, and only if that ROM was made with the spoiler log on.
+It's greyed out until Spoiler Log is ticked, and off by default. It's part of the flags, so a shared
+flag string or link turns it on or off for everyone, but it doesn't change the game: the seed plays
+the same and the checksum matches with it on or off (only the flags printed on the title screen
+differ). The map is only ever drawn for the ROM you just generated, and only if that ROM was made
+with the spoiler log on.
 
 #### Expanded stats screen ####
 *Always on*
