@@ -166,19 +166,19 @@ class Rom extends Uint8Array {
 }
 
 /**
- * Adds Generate Map under Spoiler Log. It is a saved setting, not a flag: it
- * never changes the flags, the seed or the ROM. Greyed out while Spoiler Log
- * is off; hidden when dwrmap.js is not present.
+ * Adds Generate Map under Spoiler Log. It is a flag (byte 14, bit 1) so a
+ * pasted flag string or seed link carries it, but the randomizer never reads
+ * it: the game and the checksum are the same with it on or off (only the
+ * flag string on the title screen differs).
+ * Greyed out while Spoiler Log is off; hidden when dwrmap.js is not present.
  *
  * @param spoilerLog The Spoiler Log checkbox
  */
 function addMapOption(spoilerLog) {
-    let input = ui.addOption('Cosmetic', 10, null, null, 'Generate Map',
-        'Generates a PNG of the map with labeled caves, towns, and zones.',
-        false, true);
+    let input = ui.addOption('Cosmetic', 10, 14, 1, 'Generate Map',
+        'Generates a PNG of the map with labeled caves, towns, and zones.');
     let container = ui.tabs['Cosmetic'].content.children[10];
-    input.checked = localStorage.getItem('generateMap') === 'true';
-    input.change(() => localStorage.setItem('generateMap', input.checked));
+    localStorage.removeItem('generateMap');     /* the old saved setting */
 
     let option = {
         sync() {

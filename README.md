@@ -99,9 +99,11 @@ in the game's own graphics:
 
 The seed, flags and checksum are printed along the bottom.
 
-It's greyed out until Spoiler Log is ticked, and off by default. It's a setting, not a flag, so it
-doesn't change the seed, the checksum or shared links. The map is only ever drawn for the ROM you
-just generated, and only if that ROM was made with the spoiler log on.
+It's greyed out until Spoiler Log is ticked, and off by default. It's part of the flags, so a shared
+flag string or link turns it on or off for everyone, but it doesn't change the game: the seed plays
+the same and the checksum matches with it on or off (only the flags printed on the title screen
+differ). The map is only ever drawn for the ROM you just generated, and only if that ROM was made
+with the spoiler log on.
 
 #### Expanded stats screen ####
 *Always on*
