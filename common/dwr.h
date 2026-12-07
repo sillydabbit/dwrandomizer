@@ -98,7 +98,10 @@
 #define OOPS_ALL_TREASURE_GUARDS(x) (x->flags[ 8] & 0x30)
 #define PROGRESSIVE_EQUIPMENT(x)  (x->flags[11] & 0x0c)
 #define UNUSED_1103               (x->flags[11] & 0x03)
-#define UNUSED_1402               (x->flags[14] & 0x02)
+/* Web UI only: Generate Map rides in the flag string so it travels with it.
+ * Nothing here reads it - the game and checksum are the same either way;
+ * only the flag string on the title screen differs. */
+#define GENERATE_MAP(x)           (x->flags[14] & 0x02)
 /* A single bit, deliberately: update_flags() only resolves "maybe" in
  * flags[0..12], so a spoiler log can only be on or off, never random. */
 #define SPOILER_LOG(x)            (x->flags[14] & 0x01)
