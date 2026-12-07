@@ -9,7 +9,7 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 **Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
-Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.0`.
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.1`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
