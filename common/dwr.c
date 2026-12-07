@@ -737,12 +737,12 @@ static void open_charlock(dw_rom *rom)
 
     printf("Opening Charlock and removing quest items...\n");
     /* remove the quest items since we won't need them */
-    for (i=0; i <= 31; ++i) {
+    for (i=0; i < CHEST_COUNT; ++i) {
         if (is_quest_item(rom->chests[i].item)) {
             rom->chests[i].item = GOLD;
         }
     }
-    for (i=0; i <= 3; ++i) {
+    for (i=0; i < 3; ++i) {
         if (is_quest_item(rom->search_table->item[i]))
                 rom->search_table->item[i] = 0;
     }
