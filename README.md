@@ -9,7 +9,7 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 **Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
-Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.1`.
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.2`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
@@ -116,6 +116,7 @@ After the credits, three new pages join the stats loop:
   holding a key. If you leave without one, it's when Magic Key first lands in your inventory. The
   page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
+  Spells learned at the same level share one time, shown once on the first of them.
 - **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
 
 The Play Time on that page now shows every hundredth of a second; the original could only show 59
