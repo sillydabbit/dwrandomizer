@@ -42,6 +42,7 @@
     I_IDX          .dsb 1
     J_IDX          .dsb 1
     ROW_START      .dsb 2
+    PREV_LEVEL     .dsb 1  ; spell page: level of the row drawn last
 .ende
 
 NMI_INIT_PPU       EQU %00010000
@@ -557,6 +558,8 @@ SPELL_TIME_GAP   EQU 3     ; end of the level (col 17) to the time column (20).
                            ; 20 is where render_item_row puts its time - an
                            ; 18-char name plus ITEM_TIME_GAP - so the two pages
                            ; line up.
+SPELL_TIME_WIDTH EQU 8     ; render_hms's " H:MM:SS"; blanked instead when the
+                           ; row above has the same level (see render_spell_row)
 
 spell_name_offset:         ; spell index -> byte offset into spell_names
     .db 0, 9, 18, 27, 36, 45, 54, 63, 72, 81
@@ -640,7 +643,20 @@ render_spell_row:            ; A = spell index, PPU_POSITION at the row start.
     ldx #SPELL_TIME_GAP
     jsr print_spaces_x        ; cols 17-19, now at the time column
 
+    ; Spells learned at one level all carry that level-up's timestamp, so the
+    ; time is printed only on the first row of each level. Rows are sorted by
+    ; level, so a row repeats the one above exactly when its level equals the
+    ; last one drawn. PREV_LEVEL starts at 0 and levels start at 1, so the top
+    ; row always prints - level 1 keeps its 0:00:00, once.
     ldx CUR_SLOT
+    lda spell_level_table,x
+    cmp PREV_LEVEL
+    sta PREV_LEVEL            ; flags still hold the compare
+    bne @show_time
+    ldx #SPELL_TIME_WIDTH + ROW_TAIL_WIDTH
+    jmp print_spaces_x        ; blank cols 20-29 - the row is now fully overwritten
+
+@show_time:                   ; X = CUR_SLOT
     lda SLOT_OFFSET,x
     clc
     adc #<SPELL_TIMES
@@ -735,6 +751,7 @@ render_spell_times:           ; entry point for the INSTR_SPELL_TIMES opcode.
     sta ROW_START+1
     lda #0
     sta SORT_ROW
+    sta PREV_LEVEL            ; no level drawn yet (see render_spell_row)
 @row_loop:
     lda ROW_START
     sta PPU_POSITION
