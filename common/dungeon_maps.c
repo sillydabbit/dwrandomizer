@@ -351,7 +351,9 @@ static BOOL chests_can_conflict(const uint8_t *groups, uint8_t a, uint8_t b)
 
 /**
  * Checks whether a dungeon's rotation makes one of its chests conflict with a
- * chest on another map.
+ * chest on another map, or puts one at (0, 0). The game's list of opened chests
+ * uses (0, 0) for its empty slots, so a chest there always looks opened and its
+ * item can't be taken.
  *
  * @param rom The rom struct
  * @param groups The groups from find_map_groups()
@@ -361,7 +363,7 @@ static BOOL chests_can_conflict(const uint8_t *groups, uint8_t a, uint8_t b)
  *      have a rotation yet, so they are skipped and checked on their own turn.
  * @param count The number of maps being rotated
  *
- * @return TRUE if the rotation makes two chests conflict.
+ * @return TRUE if the rotation can't be used.
  */
 static BOOL rotation_conflicts(dw_rom *rom, const uint8_t *groups,
         const dw_map_index *maps, const uint8_t *rotations, size_t index,
@@ -379,6 +381,8 @@ static BOOL rotation_conflicts(dw_rom *rom, const uint8_t *groups,
         x = chest->x;
         y = chest->y;
         rotate_point(&rom->map.meta[map], rotations[index], &x, &y);
+        if (!x && !y)
+            return TRUE;
 
         for (j=0; j < CHEST_COUNT; j++) {
             other = &rom->chests[j];
@@ -400,10 +404,10 @@ static BOOL rotation_conflicts(dw_rom *rom, const uint8_t *groups,
 }
 
 /**
- * Changes the rotations as needed so that no chests conflict. Each map keeps
- * the rotation it has if possible, otherwise the next one that works is used.
- * If none work for a map, it is moved to the front so it gets the first pick,
- * and everything starts over.
+ * Changes the rotations as needed so that no chests conflict or land on (0, 0).
+ * Each map keeps the rotation it has if possible, otherwise the next one that
+ * works is used. If none work for a map, it is moved to the front so it gets the
+ * first pick, and everything starts over.
  *
  * @param rom The rom struct
  * @param maps The maps being rotated, which may be reordered
