@@ -8,6 +8,9 @@
 #include "patch.h"
 #include "mt64.h"
 
+#define MAP_COUNT (ERDRICKS_CAVE_2 + 1)
+#define WARP_COUNT 51
+
 /**
  * Whether or not the given map contains roof data. Some of the dungeon maps
  * contain roof data in the MSB of the tile data.
@@ -195,6 +198,41 @@ static void rotate_warps(dw_rom *rom, dw_map_index map_index,
 }
 
 /**
+ * Applies a rotation to a single point on a map.
+ *
+ * @param meta The metadata of the map, as it was before the rotation
+ * @param rotatemirror Bits to indicate the rotation to be applied
+ * @param px The X coordinate, updated in place
+ * @param py The Y coordinate, updated in place
+ */
+static void rotate_point(const dw_map_meta *meta, uint8_t rotatemirror,
+        uint8_t *px, uint8_t *py)
+{
+    uint8_t x = *px, y = *py, tmp;
+
+    if (MIRROR_V(rotatemirror))
+        x = meta->width - x;
+    if (MIRROR_H(rotatemirror))
+        y = meta->height - y;
+    if (ROTATE_90(rotatemirror)) {
+        tmp = x;
+        x = meta->height - y;
+        y = tmp;
+    }
+    if (ROTATE_180(rotatemirror)) {
+        x = meta->width - x;
+        y = meta->height - y;
+    }
+    if (ROTATE_270(rotatemirror)) {
+        tmp = x;
+        x = y;
+        y = meta->width - tmp;
+    }
+    *px = x;
+    *py = y;
+}
+
+/**
  * Rotates any chests that may appear in a dungeon.
  *
  * @param rom The rom struct
@@ -205,35 +243,13 @@ static void rotate_chest_positions(dw_rom *rom, dw_map_index map_index,
         uint8_t rotatemirror)
 {
     size_t i;
-    uint8_t x, y, tmp;
     dw_chest *chest;
     const dw_map_meta *meta = &rom->map.meta[map_index];
 
-    for(i = 0; i < 31; i++) {
+    for(i = 0; i < CHEST_COUNT; i++) {
         chest = &rom->chests[i];
         if (chest->map == map_index) {
-            x = chest->x;
-            y = chest->y;
-            if (MIRROR_V(rotatemirror))
-                x = meta->width - x;
-            if (MIRROR_H(rotatemirror))
-                y = meta->height - y;
-            if (ROTATE_90(rotatemirror)) {
-                tmp = x;
-                x = meta->height - y;
-                y = tmp;
-            }
-            if (ROTATE_180(rotatemirror)) {
-                x = meta->width - x;
-                y = meta->height - y;
-            }
-            if (ROTATE_270(rotatemirror)) {
-                tmp = x;
-                x = y;
-                y = meta->width - tmp;
-            }
-            chest->x = x;
-            chest->y = y;
+            rotate_point(meta, rotatemirror, &chest->x, &chest->y);
         }
     }
 }
@@ -276,22 +292,178 @@ static void rotate_forced_encounter(dw_rom *rom, uint8_t rotatemirror)
 }
 
 /**
+ * Groups the maps by whether the player can go between them without crossing
+ * the overworld. The stairs are read from the warps because the cave entrances
+ * are shuffled: any cave may be below Tantegel or Garinham.
+ *
+ * @param rom The rom struct
+ * @param groups Filled with a group number for each map. Maps with the same
+ *      number are connected.
+ */
+static void find_map_groups(dw_rom *rom, uint8_t *groups)
+{
+    size_t i, j;
+    uint8_t from, to, old;
+
+    for (i=0; i < MAP_COUNT; i++) {
+        groups[i] = i;
+    }
+    for (i=0; i < WARP_COUNT; i++) {
+        from = rom->map.warps_from[i].map;
+        to = rom->map.warps_to[i].map;
+        if (from <= OVERWORLD || to <= OVERWORLD || from >= MAP_COUNT
+                || to >= MAP_COUNT)
+            continue;
+        old = groups[to];
+        for (j=0; j < MAP_COUNT; j++) {
+            if (groups[j] == old)
+                groups[j] = groups[from];
+        }
+    }
+}
+
+/**
+ * Checks whether opening a chest on one map can hide a chest with the same
+ * coordinates on another. The game remembers opened chests by coordinates only,
+ * not by map, until the overworld is loaded.
+ *
+ * Dying takes the player to Tantegel without loading the overworld, so the maps
+ * connected to Tantegel are checked against every map. The throne room itself
+ * only matters to the maps connected to it, because its chests are always
+ * marked as opened on the way back in.
+ *
+ * @param groups The groups from find_map_groups()
+ * @param a The first map
+ * @param b The second map
+ *
+ * @return TRUE if the maps can't have chests on the same coordinates.
+ */
+static BOOL chests_can_conflict(const uint8_t *groups, uint8_t a, uint8_t b)
+{
+    if (a >= MAP_COUNT || b >= MAP_COUNT || a == b)
+        return FALSE;
+    if (groups[a] == groups[b])
+        return TRUE;
+    if (a == TANTEGEL_THRONE_ROOM || b == TANTEGEL_THRONE_ROOM)
+        return FALSE;
+    return groups[a] == groups[TANTEGEL] || groups[b] == groups[TANTEGEL];
+}
+
+/**
+ * Checks whether a dungeon's rotation makes one of its chests conflict with a
+ * chest on another map.
+ *
+ * @param rom The rom struct
+ * @param groups The groups from find_map_groups()
+ * @param maps The maps being rotated
+ * @param rotations The rotation of each map, chosen up to and including index
+ * @param index The index in maps of the map to check. Maps after this one don't
+ *      have a rotation yet, so they are skipped and checked on their own turn.
+ * @param count The number of maps being rotated
+ *
+ * @return TRUE if the rotation makes two chests conflict.
+ */
+static BOOL rotation_conflicts(dw_rom *rom, const uint8_t *groups,
+        const dw_map_index *maps, const uint8_t *rotations, size_t index,
+        size_t count)
+{
+    size_t i, j, k;
+    uint8_t x, y, other_x, other_y;
+    const dw_map_index map = maps[index];
+    const dw_chest *chest, *other;
+
+    for (i=0; i < CHEST_COUNT; i++) {
+        chest = &rom->chests[i];
+        if (chest->map != map)
+            continue;
+        x = chest->x;
+        y = chest->y;
+        rotate_point(&rom->map.meta[map], rotations[index], &x, &y);
+
+        for (j=0; j < CHEST_COUNT; j++) {
+            other = &rom->chests[j];
+            if (!chests_can_conflict(groups, map, other->map))
+                continue;
+            for (k=0; k < count && maps[k] != other->map; k++);
+            if (k < count && k > index)
+                continue;
+            other_x = other->x;
+            other_y = other->y;
+            if (k < count)
+                rotate_point(&rom->map.meta[other->map], rotations[k],
+                        &other_x, &other_y);
+            if (x == other_x && y == other_y)
+                return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/**
+ * Changes the rotations as needed so that no chests conflict. Each map keeps
+ * the rotation it has if possible, otherwise the next one that works is used.
+ * If none work for a map, it is moved to the front so it gets the first pick,
+ * and everything starts over.
+ *
+ * @param rom The rom struct
+ * @param maps The maps being rotated, which may be reordered
+ * @param rotations The rotation of each map, reordered along with maps
+ * @param count The number of maps being rotated
+ *
+ * @return TRUE if there are no conflicts. If FALSE, no rotation was changed.
+ */
+static BOOL resolve_rotations(dw_rom *rom, dw_map_index *maps,
+        uint8_t *rotations, size_t count)
+{
+    size_t i, j;
+    int attempt;
+    dw_map_index map;
+    uint8_t rotation, resolved[MAP_COUNT], groups[MAP_COUNT];
+
+    find_map_groups(rom, groups);
+
+    for (attempt=0; attempt < 100; attempt++) {
+        for (i=0; i < count; i++) {
+            for (j=0; j < 16; j++) {
+                resolved[i] = (rotations[i] + j) & 0xf;
+                if (!rotation_conflicts(rom, groups, maps, resolved, i,
+                            count))
+                    break;
+            }
+            if (j == 16)
+                break;
+        }
+        if (i == count) {
+            memcpy(rotations, resolved, count);
+            return TRUE;
+        }
+        map = maps[i];
+        rotation = rotations[i];
+        for (; i > 0; i--) {
+            maps[i] = maps[i-1];
+            rotations[i] = rotations[i-1];
+        }
+        maps[0] = map;
+        rotations[0] = rotation;
+    }
+    return FALSE;
+}
+
+/**
  * Rotates a dungeon.
  *
  * @param rom The rom struct
  * @param map_index The index of the map being rotated
  * @param rotatemirror Bits to indicate the rotation to be applied
  */
-static void rotate_mirror_map(dw_rom *rom, dw_map_index map_index)
+static void rotate_mirror_map(dw_rom *rom, dw_map_index map_index,
+        uint8_t rotatemirror)
 {
     dw_map_meta *meta = &rom->map.meta[map_index];
     const uint8_t width = meta->width+1, height = meta->height+1;
     const size_t bufsize = width * height;
     size_t i, x, y;
-    uint8_t rotatemirror, *buf, *mirroredvbuf, *mirroredhbuf, *rotatedbuf;
-
-    rotatemirror = mt_rand(0, 15);
-    if (map_index == SWAMP_CAVE)
+    uint8_t *buf, *mirroredvbuf, *mirroredhbuf, *rotatedbuf;
 
     if (!rotatemirror)
         return;
@@ -415,12 +587,21 @@ void rotate_dungeons(dw_rom *rom)
         ERDRICKS_CAVE,
         ERDRICKS_CAVE_2,
     };
+    const size_t count = sizeof(to_rotate) / sizeof(dw_map_index);
+    uint8_t rotations[sizeof(to_rotate) / sizeof(dw_map_index)];
 
     if (ROTATE_DUNGEONS(rom)) {
         printf("Rotating and mirroring dungeons...\n");
 
-        for (i=0; i < sizeof(to_rotate) / sizeof(dw_map_index); i++) {
-            rotate_mirror_map(rom, to_rotate[i]);
+        for (i=0; i < count; i++) {
+            rotations[i] = mt_rand(0, 15);
+        }
+        if (!resolve_rotations(rom, to_rotate, rotations, count)) {
+            /* this should never happen, but just in case */
+            printf("Unable to avoid all chest conflicts...\n");
+        }
+        for (i=0; i < count; i++) {
+            rotate_mirror_map(rom, to_rotate[i], rotations[i]);
         }
     }
 }
