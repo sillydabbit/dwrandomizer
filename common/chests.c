@@ -1036,7 +1036,14 @@ chest_placement_retry:
         }
         bin = chest_bin(chest_spots[j][0]);
         while (bin >= 0 && chest_bins[bin] > 8) {
-            bin = chest_bin(chest_spots[++j][0]);
+            /* this area is full, but the next spot may already be taken */
+            do {
+                j++;
+            } while (j < sizeof(chest_spots) / 3 && chest_at(rom,
+                        chest_spots[j][1], chest_spots[j][2], i));
+            if (j >= sizeof(chest_spots) / 3)
+                break;
+            bin = chest_bin(chest_spots[j][0]);
         }
         if (j >= sizeof(chest_spots) / 3) {
             /* this should never happen, but just in case */
