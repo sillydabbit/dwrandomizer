@@ -103,8 +103,13 @@
  * only the flag string on the title screen differs. */
 #define GENERATE_MAP(x)           (x->flags[14] & 0x02)
 /* A single bit, deliberately: update_flags() only resolves "maybe" in
- * flags[0..12], so a spoiler log can only be on or off, never random. */
+ * flags[0..12] and in the bytes past 14, so a spoiler log can only be on or
+ * off, never random. */
 #define SPOILER_LOG(x)            (x->flags[14] & 0x01)
+
+/* New options go in flags[15] to flags[19], two bits each like the ones above
+ * (on, and "maybe" over it), with 0 meaning off. Leave UNUSED_1103 and
+ * flags[12] & 0x3f alone: they belong to upstream's layout. */
 
 #ifdef __cplusplus
 extern "C" {

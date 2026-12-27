@@ -947,7 +947,7 @@ static void add_flags(char **pos, char *end, dw_rom *rom)
     size_t i, j, count, half;
     int tab, left = 0;
     size_t in_tab[sizeof(options) / sizeof(options[0])];
-    uint8_t typed[16] = { 0 };
+    uint8_t typed[FLAG_BYTES + 1] = { 0 };   /* as rom->flags */
 
     base32_decode(rom->flags_encoded, typed);
 

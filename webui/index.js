@@ -241,7 +241,7 @@ function setup_ui() {
         localStorage.flags = 'IVIAAVCAKACAAAAAAAAAAEAA'
     if (!localStorage.retainFlags)
         localStorage.retainFlags = 'AAAAAAAAAAAAAAAAAAAAAAAA'
-    ui = new Interface(15);
+    ui = new Interface(15, 20);
     ui.addTab('Gameplay');
     ui.addTab('Features');
     ui.addTab('Monsters');

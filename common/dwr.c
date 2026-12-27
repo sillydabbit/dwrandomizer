@@ -65,9 +65,18 @@ static void update_flags(dw_rom *rom)
     size_t i;
     uint8_t tmp;
 
-    /* The last 2 bytes do not contain maybe flags. */
+    /* Bytes 13 and 14 do not contain maybe flags. */
     for (i=0; i < 13; i++) {
         rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
+        rom->flags[i] &= 0x55;
+    }
+    /* The bytes past the original 15 draw a random number only when one of
+     * their options is left to the seed. A draw shifts every later one, so
+     * drawing for all of them would change the game that every existing seed
+     * and flag string makes. */
+    for (i=FLAG_BYTES_ORIGINAL; i < FLAG_BYTES; i++) {
+        if (rom->flags[i] & 0xaa)
+            rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
         rom->flags[i] &= 0x55;
     }
     if (RANDOM_MAP_SIZE(rom) == 0xc0) {
@@ -115,10 +124,10 @@ static BOOL dwr_init(dw_rom *rom, const char *input_file, char *flags)
     fclose(input);
 
     rom->content = &rom->header[0x10];
-    strncpy((char *)rom->flags_encoded, flags, 24);
-    rom->flags_encoded[24] = '\0'; /* Make sure it's null terminated */
+    strncpy((char *)rom->flags_encoded, flags, FLAG_CHARS);
+    rom->flags_encoded[FLAG_CHARS] = '\0'; /* Make sure it's null terminated */
     rom->map.flags = rom->flags;
-    memset(rom->flags, 0, 15);
+    memset(rom->flags, 0, sizeof(rom->flags));
     base32_decode(rom->flags_encoded, rom->flags);
     update_flags(rom);
 
