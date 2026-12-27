@@ -30,6 +30,10 @@ KEY_TIME      EQU $67bd ; Magic Key timestamp, 3 bytes LE, write-once: the
                         ; apart from ITEM_TIMES, whose next slot ($677e) would
                         ; run into $6780 (see SPELL_TIMES). Inside what
                         ; init_save_ram clears.
+AUTOSAVE_LOG  EQU $6780 ; the adventure log (0 or 1) being played when the last
+                        ; autosave was made, so that continuing from it carries
+                        ; on in that log. The address upstream dev-3.1's own
+                        ; autosave uses for the same thing.
 STEP_COUNT    EQU $6804 ; step counter, 16-bit LE
 ITEM_ADD_ID   EQU $6806 ; the item id being added, captured by stash_and_add
                         ; before b3_e01b destroys it. Transient - written and

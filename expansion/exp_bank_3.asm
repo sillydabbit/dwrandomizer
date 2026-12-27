@@ -311,6 +311,30 @@ exp_grant_erdricks_armor:  ; dispatch entry 20
     jsr exp_record_item_time_for_slot
     jmp exp_load_last_bank
 
+; *** Autosave ***
+; Saves the game to the third adventure log with the game's own save routine,
+; which stores ten copies, each with a checksum. The player's own log is never
+; written, so whatever a power failure interrupts, that one is intact.
+
+exp_autosave:           ; dispatch entry 30
+    lda RANDOM_L        ; the save's checksum is worked out in the random
+    pha                 ; number's two bytes. Left like that, every autosave
+    lda RANDOM_H        ; would reset the game's luck to a value that depends
+    pha                 ; only on the save.
+    lda $6039           ; the log being played
+    pha
+    sta AUTOSAVE_LOG
+    lda #2
+    sta $6039
+    jsr $f9df           ; save to the log in $6039; all in the fixed bank
+    pla
+    sta $6039
+    pla
+    sta RANDOM_H
+    pla
+    sta RANDOM_L
+    jmp exp_load_last_bank
+
 ; *** Spell learn timestamps ***
 ; Records when each spell was learned, from the frame counter captured at the
 ; level-up itself rather than the moment its message is drawn - several spells

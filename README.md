@@ -76,6 +76,19 @@ At least a 3x3 area is always lit in Tablet Cave (Erdrick's Cave), and only ther
 unaffected. With Stair Shuffle on, the free light stays in Tablet Cave rather than following you
 into a connected dungeon. Permanent Torch and Permanent Radiant both override this option.
 
+#### Autosave ####
+*Features tab*
+
+Saves your game to the third adventure log every 16 steps, so a power failure costs a few
+seconds of play instead of everything since your last visit to the King. To pick the game back up,
+continue from **AUTO SAVE** on the adventure log menu. You start in Tantegel, as with any other save,
+and the King goes back to saving in your own log, as always. If you were cursed, he turns you out of
+the castle.
+
+The third log is taken by the autosave, so new games can only use the first two, and the autosave is
+always of the last game you played. It doesn't change the game: a seed plays the same and the
+checksum matches with it on or off.
+
 #### Spoiler Log ####
 *Cosmetic tab*
 

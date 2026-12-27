@@ -2447,6 +2447,42 @@ static void write_spell_levels(dw_rom *rom)
 }
 
 /**
+ * Saves the game to the third adventure log every 16 steps, so a power failure
+ * costs a few seconds of play. Continuing from it starts in Tantegel, as with
+ * any other log, and carries on in the player's own log.
+ *
+ * Runs after the checksum is taken: a seed is the same game with it on or off.
+ * Must follow the step counter's hooks, which it takes the place of.
+ *
+ * @param rom The rom struct
+ */
+static void autosave(dw_rom *rom)
+{
+    /* " ADVENTURE LOG 3" in each of the menus that can list it */
+    const uint16_t menus[] = { 0x7322, 0x734b, 0x7374, 0x73ae, 0x7427, 0x7454,
+                               0x7481, 0x74c1 };
+    size_t i;
+
+    if (!AUTOSAVE(rom))
+        return;
+
+    printf("Enabling autosave...\n");
+
+    add_hook(rom, JSR, 0x3265, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x335f, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x33eb, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x3517, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0xf8be, AUTOSAVE_CONTINUE);
+    /* a new game, or a copy of a log, can only go in the first two logs */
+    vpatch(rom, 0xf987, 1, 0x03);
+    for (i=0; i < sizeof(menus) / sizeof(menus[0]); i++) {
+        /* " AUTO SAVE      " */
+        vpatch(rom, menus[i], 16, 0x81, 0x24, 0x38, 0x37, 0x32, 0x81, 0x36,
+                0x24, 0x39, 0x28, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81);
+    }
+}
+
+/**
  * Sets up the extra expansion banks
  *
  * @param rom The rom struct
@@ -2523,6 +2559,8 @@ void setup_expansion(dw_rom *rom)
     nop(rom, 0xe22d, 3);
     add_hook(rom, JSR, 0xd834, KEY_FROM_SHOP);
     nop(rom, 0xd837, 1);
+
+    autosave(rom);
 
     bank_3_patch(rom);
     fill_expansion(rom);
