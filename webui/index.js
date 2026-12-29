@@ -385,6 +385,8 @@ function setup_ui() {
         'Allow spell names to be changed based on the chosen sprite.', true);
     ui.addOption   ('Cosmetic',  11, 15, 2, 'Winter Theme',
         'Winter has come to Alefgard.');
+    ui.addOption   ('Cosmetic',  9, 15, 4, 'Alternate Theme',
+        'New graphics for forests, doors, shop signs and more.');
     ui.addOption   ('Cosmetic',   3, 14, 2, 'Skip Original Credits',
         'Skip the original credits and go straight to stat scroll.', true);
 

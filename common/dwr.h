@@ -109,6 +109,7 @@
 
 #define AUTOSAVE(x)               (x->flags[15] & 0x01)
 #define WINTER_THEME(x)           (x->flags[15] & 0x04)
+#define ALTERNATE_THEME(x)        (x->flags[15] & 0x10)
 
 /* New options go in flags[15] to flags[19], two bits each like the ones above
  * (on, and "maybe" over it), with 0 meaning off. Leave UNUSED_1103 and

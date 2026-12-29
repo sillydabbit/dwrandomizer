@@ -299,6 +299,9 @@ static const struct {
 #ifdef WINTER_THEME
     { TAB_COSMETIC,  15, 2, FALSE, "Winter Theme" },
 #endif
+#ifdef ALTERNATE_THEME
+    { TAB_COSMETIC,  15, 4, FALSE, "Alternate Theme" },
+#endif
     { TAB_COSMETIC,  14, 7, FALSE, "Shuffle Music" },
     { TAB_COSMETIC,  14, 6, FALSE, "Disable Music" },
     { TAB_COSMETIC,  14, 5, FALSE, "Disable Spell Flashing" },

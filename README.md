@@ -100,6 +100,12 @@ checksum matches with it on or off.
 Covers the world in snow. It's only a different look: the seed and the checksum are the same with it on
 or off, and it works with every hero sprite, including one already patched into your ROM.
 
+#### Alternate Theme ####
+*Cosmetic tab*
+
+New graphics for the forests, doors, barriers, shop and inn signs, town walls and a few other parts of
+the map. It's only a different look: the seed and the checksum are the same with it on or off.
+
 #### Spoiler Log ####
 *Cosmetic tab*
 
