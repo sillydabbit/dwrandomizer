@@ -94,6 +94,12 @@ The third log is taken by the auto save, so new games can only use the first two
 always of the last game you played. It doesn't change the seed: everything is in the same place and the
 checksum matches with it on or off.
 
+#### Winter Theme ####
+*Cosmetic tab*
+
+Covers the world in snow. It's only a different look: the seed and the checksum are the same with it on
+or off, and it works with every hero sprite, including one already patched into your ROM.
+
 #### Spoiler Log ####
 *Cosmetic tab*
 
@@ -190,3 +196,5 @@ edition" lettering uses **Annifont** by Annie de la Vega (freeware, non-commerci
 
 The 53 hero sprites added in this edition are by **Angel FM**, **sillydabbit**, **Zatrex17**,
 **Dwedit** and **HoodyTwoShoes** - thank you. Most were made with **Avodroc42**'s sprite tool.
+
+The Winter Theme is by **Cyberdark86**, with thanks to **Angel FM** and friends.
