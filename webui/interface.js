@@ -605,7 +605,9 @@ class Interface {
         this.tabBar.append(tab);
         let content = this.create('tabcontent');
         content.id = name + '-flags'
-        for (let i=0; i < 12; i++) {
+        // two columns: six rows, and a seventh for Cosmetic
+        let cells = name == 'Cosmetic' ? 14 : 12;
+        for (let i=0; i < cells; i++) {
             content.append(this.create('flagcontainer'))
         }
         this.tabContainer.append(content);
