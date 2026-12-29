@@ -9,25 +9,6 @@
 #include "map.h"
 
 /**
- * Returns a random index of a chest that is not in charlock.
- *
- * @param rom The rom struct.
- *
- * @return The index of a chest accessible outside Charlock.
- */
-static inline int non_charlock_chest(dw_rom *rom)
-{
-    int chest;
-
-    while (TRUE) {
-        chest = (int)mt_rand(0, 30);
-        if (!(rom->chest_access[chest] & 0x88))
-            break;
-    }
-    return chest;
-}
-
-/**
  * Determines whether or not the chest item is a quest item.
  *
  * @param item The item member of a chest
@@ -48,25 +29,39 @@ BOOL is_quest_item(uint8_t item)
 }
 
 /**
- * Determines whether or not the chest item is a quest item. This function is
- * for use when "No Armor in Charlock" is on.
+ * Whether a chest can only be opened after the Rainbow Drop has been used.
+ * Normally that is every chest that is reached through Charlock. With the
+ * Rainbow Drop's bridge in Charlock's throne room it is only the chest on the
+ * beach behind that bridge.
  *
- * @param item The item member of a chest
- * @return A boolean indicated whether or not the item is crucial for the quest
- *      to obtain the rainbow drop.
+ * @param rom The rom struct.
+ * @param index The index of the chest
  */
-static BOOL is_quest_item_incl_armor(uint8_t item)
+static BOOL behind_rainbow_drop(dw_rom *rom, int index)
 {
-    switch(item) {
-        case TOKEN:
-        case STONES:
-        case HARP:
-        case STAFF:
-        case ARMOR:
-            return TRUE;
-        default:
-            return FALSE;
-    }
+    dw_chest *chest = &rom->chests[index];
+
+    if (THRONE_ROOM_BRIDGE(rom))
+        return chest->map == CHARLOCK_THRONE_ROOM
+                && chest->x == 22 && chest->y == 26;
+    return (rom->chest_access[index] & 0x88) != 0;
+}
+
+/**
+ * Whether an item may not be in a chest: something that is needed to make the
+ * Rainbow Drop where the Rainbow Drop is needed to get it, or the armor in
+ * Charlock when "No Armor in Charlock" is on.
+ *
+ * @param rom The rom struct.
+ * @param item The item
+ * @param index The index of the chest
+ */
+static BOOL is_misplaced(dw_rom *rom, uint8_t item, int index)
+{
+    if (is_quest_item(item))
+        return behind_rainbow_drop(rom, index);
+    return item == ARMOR && NO_ARMOR_IN_CHARLOCK(rom)
+            && (rom->chest_access[index] & 0x88);
 }
 
 /**
@@ -85,38 +80,34 @@ static inline BOOL is_static_chest(dw_chest *chest)
 
 
 /**
- * Looks for quest items which may be in Charlock due to shuffling and moves
- * them to a chest outside Charlock.
+ * Looks for quest items which may be out of reach due to shuffling and moves
+ * them to another chest.
  *
  * @param rom The rom struct.
  */
 void check_quest_items(dw_rom *rom)
 {
     int i, tmp_index;
-    uint8_t tmp_item;
-    BOOL (*quest_item_check)(uint8_t item);
+    uint8_t item, tmp_item;
 
     printf("Checking quest item placement...\n");
 
-    quest_item_check = &is_quest_item;
-
-    if (NO_ARMOR_IN_CHARLOCK(rom)) {
+    if (NO_ARMOR_IN_CHARLOCK(rom))
         printf("Disallowing Armor in Charlock...\n");
-        quest_item_check = &is_quest_item_incl_armor;
-    }
 
     for (i=0; i < CHEST_COUNT; i++) {
-        if (rom->chest_access[i] & 0x88) {
-            if ((*quest_item_check)(rom->chests[i].item)) {
-                do {
-                    tmp_index = non_charlock_chest(rom);
-                } while ((*quest_item_check)(rom->chests[tmp_index].item) 
-                        || is_static_chest(&rom->chests[tmp_index]));
-                tmp_item = rom->chests[tmp_index].item;
-                rom->chests[tmp_index].item = rom->chests[i].item;
-                rom->chests[i].item = tmp_item;
-            }
-        }
+        item = rom->chests[i].item;
+        if (!is_misplaced(rom, item, i))
+            continue;
+        do {
+            tmp_index = (int)mt_rand(0, CHEST_COUNT - 1);
+            tmp_item = rom->chests[tmp_index].item;
+        } while (is_misplaced(rom, item, tmp_index)
+                || is_quest_item(tmp_item)
+                || (tmp_item == ARMOR && NO_ARMOR_IN_CHARLOCK(rom))
+                || is_static_chest(&rom->chests[tmp_index]));
+        rom->chests[tmp_index].item = item;
+        rom->chests[i].item = tmp_item;
     }
 }
 

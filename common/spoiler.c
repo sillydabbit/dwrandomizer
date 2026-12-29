@@ -288,6 +288,9 @@ static const struct {
     { TAB_CHALLENGE, 10, 2, TRUE,  "Randomly Rotate/Mirror Dungeons" },
     { TAB_CHALLENGE, 10, 4, TRUE,  "No Armor in Charlock" },
     { TAB_CHALLENGE, 10, 6, TRUE,  "Easy Charlock" },
+#ifdef THRONE_ROOM_BRIDGE
+    { TAB_CHALLENGE, 15, 6, TRUE,  "Move Rainbow Bridge" },
+#endif
 #ifdef PROGRESSIVE_EQUIPMENT
     { TAB_CHALLENGE, 11, 2, TRUE,  "Progressive Equipment" },
 #endif

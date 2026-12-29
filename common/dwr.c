@@ -89,6 +89,10 @@ static void update_flags(dw_rom *rom)
      * never shuffles the stairs on its own. */
     if (!STAIR_SHUFFLE(rom))
         rom->flags[12] &= ~0xc0;
+    /* Open Charlock takes the Rainbow Drop out of the game, so there would be
+     * nothing to use at the bridge. It wins, also when it was rolled. */
+    if (OPEN_CHARLOCK(rom))
+        rom->flags[15] &= ~0xc0;
 }
 
 /**
@@ -764,6 +768,38 @@ static void open_charlock(dw_rom *rom)
         if (is_quest_item(rom->search_table->item[i]))
                 rom->search_table->item[i] = 0;
     }
+}
+
+/**
+ * Takes away the first bridge in the garden of Charlock's throne room, on the
+ * only way to the Dragonlord, and makes the Rainbow Drop build that one.
+ * place_charlock() leaves the way into Charlock open, and check_quest_items()
+ * lets quest items be anywhere in front of the missing bridge.
+ *
+ * The game remembers a used Rainbow Drop in bit 3 of $cf, which is saved. Its
+ * own rule for the bridge outside Charlock stays, but changes nothing there.
+ *
+ * Must follow the functions that change the music.
+ *
+ * @param rom The rom struct
+ */
+static void throne_room_bridge(dw_rom *rom)
+{
+    if (!THRONE_ROOM_BRIDGE(rom))
+        return;
+
+    printf("Moving the Rainbow Drop's bridge into Charlock...\n");
+    set_dungeon_tile(rom, CHARLOCK_THRONE_ROOM, 27, 12, TOWN_TILE_WATER);
+    add_hook(rom, JSR, 0x2cef, THRONE_BRIDGE_TILE);
+    vpatch(rom, 0x2cf2, 1, 0xea);        /* NOP */
+
+    /* used from the last bit of land before the gap ... */
+    rom->map.rainbow_drop->map = CHARLOCK_THRONE_ROOM;
+    rom->map.rainbow_drop->x = 26;
+    rom->map.rainbow_drop->y = 12;
+    vpatch(rom, 0xdebe, 1, 0x02);        /* ... to the right, not the left */
+    /* carry on with this floor's music instead of the overworld's */
+    vpatch(rom, 0xdf01, 1, rom->music[CHARLOCK_THRONE_ROOM - 1]);
 }
 
 /**
@@ -2690,6 +2726,7 @@ uint64_t dwr_randomize(const char* input_file, uint64_t seed, char *flags,
     modern_spell_names(&rom);
     randomize_music(&rom);
     disable_music(&rom);
+    throne_room_bridge(&rom);    /* after the music functions */
 
     no_numbers(&rom);
     invisible_hero(&rom);
