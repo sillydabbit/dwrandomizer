@@ -259,7 +259,7 @@ static const struct {
     { TAB_FEATURES,   2, 0, TRUE,  "Permanent Radiant" },
 #endif
 #ifdef AUTOSAVE
-    { TAB_FEATURES,  15, 0, FALSE, "Autosave" },
+    { TAB_FEATURES,  15, 0, FALSE, "Auto Save" },
 #endif
     { TAB_MONSTERS,   5, 6, TRUE,  "Random Monster Abilities" },
     { TAB_MONSTERS,   5, 4, TRUE,  "Random Monster Zones" },

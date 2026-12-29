@@ -293,8 +293,8 @@ function setup_ui() {
         'The fourth run attempt in any battle will always succeed.');
     ui.addTriOption('Features',  9,  2, 0, 'Permanent Radiant',
         'At least a 7x7 area will always be lit in dungeons.');
-    ui.addOption   ('Features',  8, 15, 0, 'Autosave',
-        'Saves as you walk. Continuing from AUTO SAVE after a power failure costs half your gold.');
+    ui.addOption   ('Features',  8, 15, 0, 'Auto Save',
+        'Saves every 16 steps. Reloading costs half your gold.');
     ui.addTriOption('Monsters',  0,  5, 6, 'Random Monster Abilities',
         'Monster spells and abilities will be randomized.');
     ui.addTriOption('Monsters',  2,  5, 4, 'Random Monster Zones',

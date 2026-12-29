@@ -2485,7 +2485,7 @@ static void autosave(dw_rom *rom)
     if (!AUTOSAVE(rom))
         return;
 
-    printf("Enabling autosave...\n");
+    printf("Enabling Auto Save...\n");
 
     add_hook(rom, JSR, 0x3265, AUTOSAVE_STEP);
     add_hook(rom, JSR, 0x335f, AUTOSAVE_STEP);
