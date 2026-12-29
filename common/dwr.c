@@ -2467,7 +2467,8 @@ static void write_spell_levels(dw_rom *rom)
 /**
  * Saves the game to the third adventure log every 16 steps, so a power failure
  * costs a few seconds of play. Continuing from it starts in Tantegel, as with
- * any other log, and carries on in the player's own log.
+ * any other log, costs half the gold, is counted on the stats screen, and
+ * carries on in the player's own log.
  *
  * Runs after the checksum is taken: a seed is the same game with it on or off.
  * Must follow the step counter's hooks, which it takes the place of.

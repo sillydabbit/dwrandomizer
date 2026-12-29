@@ -85,8 +85,13 @@ continue from **AUTO SAVE** on the adventure log menu. You start in Tantegel, as
 and the King goes back to saving in your own log, as always. If you were cursed, he turns you out of
 the castle.
 
+**Continuing from AUTO SAVE costs half your gold**, so that switching the power off isn't a free way
+home after a gold grind. Your HP, MP, experience and items come back as they were, and continuing
+from your own log is still free. The **OTHER STATS** page at the end shows **AUTO SAVE** and how many
+times you continued from it, in place of your level. If you never did, the page doesn't change.
+
 The third log is taken by the autosave, so new games can only use the first two, and the autosave is
-always of the last game you played. It doesn't change the game: a seed plays the same and the
+always of the last game you played. It doesn't change the seed: everything is in the same place and the
 checksum matches with it on or off.
 
 #### Spoiler Log ####
@@ -130,7 +135,8 @@ After the credits, three new pages join the stats loop:
   page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
   Spells learned at the same level share one time, shown once on the first of them.
-- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
+- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at (or **AUTO
+  SAVE**, if you ever continued from the [autosave](#autosave)).
 
 The Play Time on that page now shows every hundredth of a second; the original could only show 59
 of the 100.

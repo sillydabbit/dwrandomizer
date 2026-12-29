@@ -461,7 +461,8 @@ exp_dispatch:
 .word exp_throne_exit          ; 26
 .word exp_key_gained           ; 28
 .word exp_autosave             ; 30
-; .word exp_torch_in_battle      ; 32
+.word exp_autosave_continue    ; 32
+; .word exp_torch_in_battle      ; 34
 
 @dispatch_end:
 .if @dispatch_end > $c4f5
@@ -754,13 +755,9 @@ autosave_continue:      ; replaces "jsr $fac1" (load the log in $6039) at $f8be,
     lda $6039
     cmp #2
     bne +
-    lda AUTOSAVE_LOG    ; carry on in the log the autosave came from, so the
-    and #1              ; King saves there and not over the autosave
-    sta $6039
-    tax                 ; that log's mark for how to start: $78 is full HP and
-    lda #$ab            ; MP, which it keeps until the King first saves in it.
-    sta $6045,x         ; $ab is the game's own "as saved" - without it, turning
-+   rts                 ; the power off and on would be a free heal
+    ldy #32
+    jsr exec_expansion_sub
++   rts
 
 .if $ > $f35b
     .error "the $f232 window has overrun $f35b"
