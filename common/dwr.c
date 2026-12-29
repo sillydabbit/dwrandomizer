@@ -1306,6 +1306,24 @@ static void other_patches(dw_rom *rom)
     vpatch(rom, 0xcebf, 3, 0x4c, 0x04, 0xcf);  /* skip over the zone 0 code */
     vpatch(rom, 0xe74d, 1, 9);  /* buff the hurt spell */
     vpatch(rom, 0xdbc1, 1, 18);  /* buff the heal spell */
+    /*
+     * Cursed heroes are turned away at the castle gate, and the King throws
+     * one out who died, but nothing checks for a curse when a saved game is
+     * continued. Use the King's own code for that too.
+     */
+    vpatch(rom, 0xca1b, 2, 0xc9, 0xc6);  /* JSR $c6c9 instead of $cb47 */
+    vpatch(rom, 0xc6c9, 18,
+        0x20, 0x47, 0xcb,  /* JSR $cb47  ; start in the throne room        */
+        0xa5, 0xcf,        /* LDA $cf                                      */
+        0x29, 0xc0,        /* AND #$c0   ; death necklace or cursed belt   */
+        0xf0, 0x08,        /* BEQ $c6da                                    */
+        0x68,              /* PLA        ; not back to the King's greeting */
+        0x68,              /* PLA                                          */
+        0x20, 0xe7, 0xed,  /* JSR $ede7  ; "Leave at once", and out        */
+        0x4c, 0x9b, 0xca,  /* JMP $ca9b  ; the main loop                   */
+        0x60               /* RTS                                          */
+    );
+
     /* fixing some annoying roaming npcs */
     vpatch(rom, 0x18ee, 1, 0xa7); /* move the stupid old man from the item shop */
     vpatch(rom, 0x90f,  1, 0x6f); /* quit ignoring the customers */
