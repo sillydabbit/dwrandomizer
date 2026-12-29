@@ -76,6 +76,24 @@ At least a 3x3 area is always lit in Tablet Cave (Erdrick's Cave), and only ther
 unaffected. With Stair Shuffle on, the free light stays in Tablet Cave rather than following you
 into a connected dungeon. Permanent Torch and Permanent Radiant both override this option.
 
+#### Auto Save ####
+*Features tab*
+
+Saves your game to the third adventure log every 16 steps, so a power failure costs a few
+seconds of play instead of everything since your last visit to the King. To pick the game back up,
+continue from **AUTO SAVE** on the adventure log menu. You start in Tantegel, as with any other save,
+and the King goes back to saving in your own log, as always. If you were cursed, he turns you out of
+the castle.
+
+**Continuing from AUTO SAVE costs half your gold**, so that switching the power off isn't a free way
+home after a gold grind. Your HP, MP, experience and items come back as they were, and continuing
+from your own log is still free. The **OTHER STATS** page at the end shows **AUTO SAVE** and how many
+times you continued from it, in place of your level. If you never did, the page doesn't change.
+
+The third log is taken by the auto save, so new games can only use the first two, and the auto save is
+always of the last game you played. It doesn't change the seed: everything is in the same place and the
+checksum matches with it on or off.
+
 #### Spoiler Log ####
 *Cosmetic tab*
 
@@ -117,7 +135,8 @@ After the credits, three new pages join the stats loop:
   page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
   Spells learned at the same level share one time, shown once on the first of them.
-- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
+- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at (or **AUTO
+  SAVE**, if you ever continued from the [auto save](#auto-save)).
 
 The Play Time on that page now shows every hundredth of a second; the original could only show 59
 of the 100.

@@ -65,9 +65,18 @@ static void update_flags(dw_rom *rom)
     size_t i;
     uint8_t tmp;
 
-    /* The last 2 bytes do not contain maybe flags. */
+    /* Bytes 13 and 14 do not contain maybe flags. */
     for (i=0; i < 13; i++) {
         rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
+        rom->flags[i] &= 0x55;
+    }
+    /* The bytes past the original 15 draw a random number only when one of
+     * their options is left to the seed. A draw shifts every later one, so
+     * drawing for all of them would change the game that every existing seed
+     * and flag string makes. */
+    for (i=FLAG_BYTES_ORIGINAL; i < FLAG_BYTES; i++) {
+        if (rom->flags[i] & 0xaa)
+            rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
         rom->flags[i] &= 0x55;
     }
     if (RANDOM_MAP_SIZE(rom) == 0xc0) {
@@ -115,10 +124,10 @@ static BOOL dwr_init(dw_rom *rom, const char *input_file, char *flags)
     fclose(input);
 
     rom->content = &rom->header[0x10];
-    strncpy((char *)rom->flags_encoded, flags, 24);
-    rom->flags_encoded[24] = '\0'; /* Make sure it's null terminated */
+    strncpy((char *)rom->flags_encoded, flags, FLAG_CHARS);
+    rom->flags_encoded[FLAG_CHARS] = '\0'; /* Make sure it's null terminated */
     rom->map.flags = rom->flags;
-    memset(rom->flags, 0, 15);
+    memset(rom->flags, 0, sizeof(rom->flags));
     base32_decode(rom->flags_encoded, rom->flags);
     update_flags(rom);
 
@@ -1443,6 +1452,24 @@ static void other_patches(dw_rom *rom)
     vpatch(rom, 0xcebf, 3, 0x4c, 0x04, 0xcf);  /* skip over the zone 0 code */
     vpatch(rom, 0xe74d, 1, 9);  /* buff the hurt spell */
     vpatch(rom, 0xdbc1, 1, 18);  /* buff the heal spell */
+    /*
+     * Cursed heroes are turned away at the castle gate, and the King throws
+     * one out who died, but nothing checks for a curse when a saved game is
+     * continued. Use the King's own code for that too.
+     */
+    vpatch(rom, 0xca1b, 2, 0xc9, 0xc6);  /* JSR $c6c9 instead of $cb47 */
+    vpatch(rom, 0xc6c9, 18,
+        0x20, 0x47, 0xcb,  /* JSR $cb47  ; start in the throne room        */
+        0xa5, 0xcf,        /* LDA $cf                                      */
+        0x29, 0xc0,        /* AND #$c0   ; death necklace or cursed belt   */
+        0xf0, 0x08,        /* BEQ $c6da                                    */
+        0x68,              /* PLA        ; not back to the King's greeting */
+        0x68,              /* PLA                                          */
+        0x20, 0xe7, 0xed,  /* JSR $ede7  ; "Leave at once", and out        */
+        0x4c, 0x9b, 0xca,  /* JMP $ca9b  ; the main loop                   */
+        0x60               /* RTS                                          */
+    );
+
     /* fixing some annoying roaming npcs */
     vpatch(rom, 0x18ee, 1, 0xa7); /* move the stupid old man from the item shop */
     vpatch(rom, 0x90f,  1, 0x6f); /* quit ignoring the customers */
@@ -2438,6 +2465,43 @@ static void write_spell_levels(dw_rom *rom)
 }
 
 /**
+ * Saves the game to the third adventure log every 16 steps, so a power failure
+ * costs a few seconds of play. Continuing from it starts in Tantegel, as with
+ * any other log, costs half the gold, is counted on the stats screen, and
+ * carries on in the player's own log.
+ *
+ * Runs after the checksum is taken: a seed is the same game with it on or off.
+ * Must follow the step counter's hooks, which it takes the place of.
+ *
+ * @param rom The rom struct
+ */
+static void autosave(dw_rom *rom)
+{
+    /* " ADVENTURE LOG 3" in each of the menus that can list it */
+    const uint16_t menus[] = { 0x7322, 0x734b, 0x7374, 0x73ae, 0x7427, 0x7454,
+                               0x7481, 0x74c1 };
+    size_t i;
+
+    if (!AUTOSAVE(rom))
+        return;
+
+    printf("Enabling Auto Save...\n");
+
+    add_hook(rom, JSR, 0x3265, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x335f, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x33eb, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x3517, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0xf8be, AUTOSAVE_CONTINUE);
+    /* a new game, or a copy of a log, can only go in the first two logs */
+    vpatch(rom, 0xf987, 1, 0x03);
+    for (i=0; i < sizeof(menus) / sizeof(menus[0]); i++) {
+        /* " AUTO SAVE      " */
+        vpatch(rom, menus[i], 16, 0x81, 0x24, 0x38, 0x37, 0x32, 0x81, 0x36,
+                0x24, 0x39, 0x28, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81);
+    }
+}
+
+/**
  * Sets up the extra expansion banks
  *
  * @param rom The rom struct
@@ -2514,6 +2578,8 @@ void setup_expansion(dw_rom *rom)
     nop(rom, 0xe22d, 3);
     add_hook(rom, JSR, 0xd834, KEY_FROM_SHOP);
     nop(rom, 0xd837, 1);
+
+    autosave(rom);
 
     bank_3_patch(rom);
     fill_expansion(rom);

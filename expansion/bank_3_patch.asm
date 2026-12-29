@@ -460,7 +460,9 @@ exp_dispatch:
 .word exp_snapshot_spell_time  ; 24
 .word exp_throne_exit          ; 26
 .word exp_key_gained           ; 28
-; .word exp_torch_in_battle      ; 30
+.word exp_autosave             ; 30
+.word exp_autosave_continue    ; 32
+; .word exp_torch_in_battle      ; 34
 
 @dispatch_end:
 .if @dispatch_end > $c4f5
@@ -727,6 +729,35 @@ key_from_shop:          ; replaces "sta $bd / inc $bf" at $d834, the key shop's
     pla
     tay
     rts
+
+; *** Autosave ***
+; Hooked by autosave() in dwr.c, and only when the flag is on. The save itself
+; is exp_autosave in exp_bank_3.
+
+autosave_step:          ; takes step_counter's place in the four movement
+                        ; handlers. Every 16th step, starting with the first,
+                        ; saves the game before the step is taken: the main
+                        ; thread is between frames there, and the tile's
+                        ; effects have not run yet, so the hero is alive.
+    lda STEP_COUNT
+    and #$0f
+    bne +
+    ldy #30
+    jsr exec_expansion_sub
++   jmp step_counter
+
+autosave_continue:      ; replaces "jsr $fac1" (load the log in $6039) at $f8be,
+                        ; the only one that starts play. The others check the
+                        ; logs at power on or change the message speed, and must
+                        ; keep seeing the log they asked for. The caller
+                        ; ignores what this leaves in A.
+    jsr $fac1
+    lda $6039
+    cmp #2
+    bne +
+    ldy #32
+    jsr exec_expansion_sub
++   rts
 
 .if $ > $f35b
     .error "the $f232 window has overrun $f35b"

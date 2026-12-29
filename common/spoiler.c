@@ -258,6 +258,9 @@ static const struct {
 #ifdef PERMANENT_RADIANT
     { TAB_FEATURES,   2, 0, TRUE,  "Permanent Radiant" },
 #endif
+#ifdef AUTOSAVE
+    { TAB_FEATURES,  15, 0, FALSE, "Auto Save" },
+#endif
     { TAB_MONSTERS,   5, 6, TRUE,  "Random Monster Abilities" },
     { TAB_MONSTERS,   5, 4, TRUE,  "Random Monster Zones" },
     { TAB_MONSTERS,   5, 2, TRUE,  "Random Monster Stats" },
@@ -947,7 +950,7 @@ static void add_flags(char **pos, char *end, dw_rom *rom)
     size_t i, j, count, half;
     int tab, left = 0;
     size_t in_tab[sizeof(options) / sizeof(options[0])];
-    uint8_t typed[16] = { 0 };
+    uint8_t typed[FLAG_BYTES + 1] = { 0 };   /* as rom->flags */
 
     base32_decode(rom->flags_encoded, typed);
 

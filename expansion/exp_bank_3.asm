@@ -311,6 +311,45 @@ exp_grant_erdricks_armor:  ; dispatch entry 20
     jsr exp_record_item_time_for_slot
     jmp exp_load_last_bank
 
+; *** Autosave ***
+; Saves the game to the third adventure log with the game's own save routine,
+; which stores ten copies, each with a checksum. The player's own log is never
+; written, so whatever a power failure interrupts, that one is intact.
+
+exp_autosave:           ; dispatch entry 30
+    lda RANDOM_L        ; the save's checksum is worked out in the random
+    pha                 ; number's two bytes. Left like that, every autosave
+    lda RANDOM_H        ; would reset the game's luck to a value that depends
+    pha                 ; only on the save.
+    lda $6039           ; the log being played
+    pha
+    sta AUTOSAVE_LOG
+    lda #2
+    sta $6039
+    jsr $f9df           ; save to the log in $6039; all in the fixed bank
+    pla
+    sta $6039
+    pla
+    sta RANDOM_H
+    pla
+    sta RANDOM_L
+    jmp exp_load_last_bank
+
+exp_autosave_continue:  ; dispatch entry 32. The autosave has just been loaded.
+    lsr $bd             ; half the gold, as after a death. An autosave can be
+    ror $bc             ; made anywhere, so without this turning the power off
+                        ; would be a free way home with everything won so far.
+    inc AUTOSAVE_USES
+    bne +
+    dec AUTOSAVE_USES   ; stop at 255
++   lda AUTOSAVE_LOG    ; carry on in the log the autosave came from, so the
+    and #1              ; King saves there and not over the autosave
+    sta $6039
+    tax                 ; that log's mark for how to start: $78 is full HP and
+    lda #$ab            ; MP, which it keeps until the King first saves in it.
+    sta $6045,x         ; $ab is the game's own "as saved" - without it, turning
+    jmp exp_load_last_bank ; the power off and on would be a free heal
+
 ; *** Spell learn timestamps ***
 ; Records when each spell was learned, from the frame counter captured at the
 ; level-up itself rather than the moment its message is drawn - several spells
