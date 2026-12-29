@@ -76,6 +76,12 @@ At least a 3x3 area is always lit in Tablet Cave (Erdrick's Cave), and only ther
 unaffected. With Stair Shuffle on, the free light stays in Tablet Cave rather than following you
 into a connected dungeon. Permanent Torch and Permanent Radiant both override this option.
 
+#### Alternate Theme ####
+*Cosmetic tab*
+
+New graphics for the forests, doors, barriers, shop and inn signs, town walls and a few other parts of
+the map. It's only a different look: the seed and the checksum are the same with it on or off.
+
 #### Spoiler Log ####
 *Cosmetic tab*
 

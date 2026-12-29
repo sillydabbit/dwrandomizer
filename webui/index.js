@@ -175,9 +175,9 @@ class Rom extends Uint8Array {
  * @param spoilerLog The Spoiler Log checkbox
  */
 function addMapOption(spoilerLog) {
-    let input = ui.addOption('Cosmetic', 10, 14, 1, 'Generate Map',
-        'Generates a PNG of the map with labeled caves, towns, and zones.');
-    let container = ui.tabs['Cosmetic'].content.children[10];
+    let input = ui.addOption('Cosmetic', 12, 14, 1, 'Generate Map',
+        'Generates a labeled map of caves, towns, and zones.');
+    let container = ui.tabs['Cosmetic'].content.children[12];
     localStorage.removeItem('generateMap');     /* the old saved setting */
 
     let option = {
@@ -205,7 +205,7 @@ function addMapOption(spoilerLog) {
  * Shows an option in its own row directly below another one, greyed out while
  * the one above is off (ticked or random turns it on). It is used for Stair
  * Shuffle's Hard Mode, which sits below Stair Shuffle in the bottom row of the
- * Gameplay tab: every tab has six rows, so it takes the space under the last
+ * Gameplay tab: that tab has six rows, so it takes the space under the last
  * one instead of a cell of its own. A greyed-out option keeps its setting; the
  * randomizer ignores Hard Mode when Stair Shuffle is off or rolls off.
  *
@@ -364,7 +364,7 @@ function setup_ui() {
         "Equipment must be acquired in order. Erdrick's gear will never " +
         "appear in the Throne Room.");
 
-    ui.addTriOption('Cosmetic',  4, 11, 6, 'Modern Spell Names',
+    ui.addTriOption('Cosmetic',  6, 11, 6, 'Modern Spell Names',
         'Use spell names from more recent DQ releases.');
     ui.addTriOption('Cosmetic',  7, 11, 4, 'Noir Mode',
         "It's all black and white baby!");
@@ -372,17 +372,18 @@ function setup_ui() {
         'Music in each area will be randomized.');
     ui.addOption   ('Cosmetic',  2, 14, 6, 'Disable Music',
         'This disables the game music in most situations.');
-    ui.addOption   ('Cosmetic',  9, 14, 5, 'Disable Spell Flashing',
+    ui.addOption   ('Cosmetic',  5, 14, 5, 'Disable Spell Flashing',
         'Prevents the screen from flashing when you cast spells.', true);
-    ui.addOption   ('Cosmetic',   6, 14, 4, 'Show Death Counter',
+    ui.addOption   ('Cosmetic',   8, 14, 4, 'Show Death Counter',
         'The stats window will also have a death counter.');
-    let spoilerLog = ui.addOption('Cosmetic', 8, 14, 0, 'Spoiler Log',
-        'Changes the checksum and adds a SPOILERS header to the title ' +
-        'screen.');
+    let spoilerLog = ui.addOption('Cosmetic', 10, 14, 0, 'Spoiler Log',
+        'Changes the checksum. Title screen shows SPOILERS.');
     addMapOption(spoilerLog);
-    ui.addOption   ('Cosmetic',   3, 14, 3, 'Allow Custom Spell Names',
+    ui.addOption   ('Cosmetic',   4, 14, 3, 'Allow Custom Spell Names',
         'Allow spell names to be changed based on the chosen sprite.', true);
-    ui.addOption   ('Cosmetic',   5, 14, 2, 'Skip Original Credits',
+    ui.addOption   ('Cosmetic',  9, 15, 4, 'Alternate Theme',
+        'New graphics for forests, doors, shop signs and more.');
+    ui.addOption   ('Cosmetic',   3, 14, 2, 'Skip Original Credits',
         'Skip the original credits and go straight to stat scroll.', true);
 
     // player sprite
