@@ -2399,7 +2399,9 @@ static void winter_theme(dw_rom *rom, const char *sprite_name)
     vpatch(rom, 0x01a58,    1,  0x21);
     vpatch(rom, 0x01a5c,    2,  0x30,  0x10);
     vpatch(rom, 0x01a5f,    1,  0x30);
-    vpatch(rom, 0x01a68,    1,  0x11);
+    /* The window borders in caves. The original has 0x11 here, darker than on
+     * every other map. */
+    vpatch(rom, 0x01a68,    1,  0x21);
     vpatch(rom, 0x01a75,    1,  0x21);
     /* The armor of the original hero only. Every other sprite keeps the colors
      * it was drawn for. "Loto" can also be a custom sprite patched into the
