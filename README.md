@@ -54,6 +54,17 @@ they always have. Takes over from the regular Treasure Guards option when both a
 Fights can now happen in towns, which the original game never does. Townspeople finish their
 step before the fight starts, so they don't walk out of step afterwards.
 
+#### Move Rainbow Bridge ####
+*Challenge tab*
+
+You can walk into Charlock from the start, but one of the bridges on the Dragonlord's floor is gone. Use
+the Rainbow Drop at the gap in the garden to bring it back and reach him.
+
+This puts nearly all of Charlock's chests in play: the Stones, the Harp and Erdrick's Token can be in any of
+them, so you may have to go in early. They are never in the one spot behind the missing bridge, though
+Erdrick's Sword or Armor still can be. It works with Short Charlock and Stair Shuffle. Open Charlock takes
+the Rainbow Drop out of the game, so this does nothing with it on.
+
 #### Guaranteed Gold Grind ####
 *Shortcuts tab*
 

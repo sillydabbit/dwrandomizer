@@ -508,6 +508,9 @@ static void place_charlock(dw_map *map, int largest, int next)
     if (OPEN_CHARLOCK(map)) {
         printf("Leaving Charlock open...\n");
         map->tiles[x-1][y] = TILE_BRIDGE;
+    } else if (THRONE_ROOM_BRIDGE(map)) {
+        /* the Rainbow Drop is needed inside, see throne_room_bridge() */
+        map->tiles[x-1][y] = TILE_BRIDGE;
     }
 
 }

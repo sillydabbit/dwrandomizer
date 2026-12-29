@@ -199,6 +199,27 @@ function addMapOption(spoilerLog) {
 }
 
 /**
+ * Greys out an option while another one is ticked, because the randomizer
+ * ignores it then. Random keeps it available, since that can also roll off.
+ * A greyed-out option keeps its setting.
+ *
+ * @param other The option that wins
+ * @param input The option to grey out
+ */
+function disabledBy(other, input) {
+    let sync = () => {
+        input.disabled = other.checked && !other.indeterminate;
+        input.closest('flagcontainer').classList.toggle('option-disabled',
+            input.disabled);
+    };
+    other.change(sync);
+    // flags typed in, or read from the URL, can change the other option
+    let updateInputs = ui.updateInputs.bind(ui);
+    ui.updateInputs = () => { updateInputs(); sync(); };
+    sync();
+}
+
+/**
  * Initializes the user interface
  */
 /**
@@ -314,7 +335,7 @@ function setup_ui() {
         'All text will progress much faster.');
     ui.addTriOption('Shortcuts',  2,  7, 4, 'Speed Hacks',
         'Various aspects of the game will be much faster.');
-    ui.addTriOption('Shortcuts',  4,  7, 2, 'Open Charlock',
+    let openCharlock = ui.addTriOption('Shortcuts', 4,  7, 2, 'Open Charlock',
         'No need to create a bridge to enter Charlock Castle.');
     ui.addTriOption('Shortcuts',  6,  7, 0, 'Short Charlock',
         'Charlock Dungeon will be much shorter.');
@@ -362,6 +383,10 @@ function setup_ui() {
         "Prevent Erdrick's Armor from being in a chest in Charlock Castle.");
     ui.addTriOption('Challenge',  9, 10, 6, "Easy Charlock",
         "Make it slightly easier to run from high level monsters.");
+    let throneBridge = ui.addTriOption('Challenge', 11, 15, 6,
+        'Move Rainbow Bridge',
+        'Enter Charlock early. Use the Drop to reach the Dragonlord.');
+    disabledBy(openCharlock, throneBridge);
     ui.addTriOption('Challenge',  8, 11, 2, "Progressive Equipment",
         "Equipment must be acquired in order. Erdrick's gear will never " +
         "appear in the Throne Room.");

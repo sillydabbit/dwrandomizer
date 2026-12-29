@@ -759,6 +759,34 @@ autosave_continue:      ; replaces "jsr $fac1" (load the log in $6039) at $f8be,
     jsr exec_expansion_sub
 +   rts
 
+; *** Move Rainbow Bridge ***
+throne_bridge_tile:     ; replaces "sta $3c / cmp #$17" at $acef, where the tile
+                        ; lookup has just worked out what is at ($42, $43) on
+                        ; a map other than the overworld. Hooked by
+                        ; throne_room_bridge() in dwr.c, which also puts water
+                        ; where the bridge belongs. The game does the same for
+                        ; its overworld bridge ($ac3b) and for the hidden stairs
+                        ; behind the throne ($ad17). Called for every tile that
+                        ; is drawn or walked on, so no bank switch here.
+    sta $3c
+    lda MAP_INDEX
+    cmp #6              ; the throne room
+    bne +
+    lda $42
+    cmp #27
+    bne +
+    lda $43
+    cmp #12
+    bne +
+    lda $cf
+    and #8              ; the Rainbow Drop has been used
+    beq +
+    lda #$0a            ; a bridge
+    sta $3c
++   lda $3c
+    cmp #$17
+    rts
+
 .if $ > $f35b
     .error "the $f232 window has overrun $f35b"
 .endif
