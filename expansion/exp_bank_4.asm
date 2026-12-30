@@ -50,6 +50,7 @@ NMI_SKIP_TILE      EQU #$f7
 
 INSTR_SPELL_TIMES  EQU $f2
 INSTR_SHOW_NUM5    EQU $f3
+INSTR_AUTOSAVE_ROW EQU $f4
 INSTR_ITEM_TIMES   EQU $f5
 INSTR_PLAY_TIME    EQU $f6
 INSTR_MON_STAT     EQU $f7
@@ -411,6 +412,37 @@ handle_instruction:
     rts
 
 +next_instr:
+    cmp #INSTR_AUTOSAVE_ROW
+    bne +next_instr
+    ldx AUTOSAVE_USES
+    bne +
+    jmp inc_stats_addr      ; never used: carry on with the row that follows
++   stx BCD_INPUT
+    ldx #0
+    stx BCD_INPUT+1
+-   lda autosave_row_text,x
+    jsr convert_character
+    sta NEXT_TILE
+    jsr exp_wait_for_nmi
+    jsr inc_ppu_position
+    inx
+    cpx #9
+    bne -
+    jsr bin_to_bcd
+    jsr clear_bcd_zeros
+    ldx #0
+-   inx                     ; put an x in front of the first digit. The count
+    lda BCD_RESULT,x        ; has at most 3, so there is always room for it.
+    cmp #$5f
+    bne -
+    lda #$21                ; the x tile
+    sta BCD_RESULT,x
+    jsr print_bcd
+    ldy #0
+    lda (STATS_ADDR),y      ; skip the row this one replaces
+    jmp add_stats_addr
+
++next_instr:
     cmp #INSTR_FINISH
     bne +
     lda #<stats_data        ; we've reached the end of the script, so return
@@ -418,6 +450,9 @@ handle_instruction:
     lda #>stats_data
     sta STATS_ADDR+1
 +   rts
+
+autosave_row_text:
+    .db "AUTO SAVE"
 
 addr_to_bcd:                ; converts a 2 byte value at TMP_ADDR to a BCD
     pha
@@ -1599,9 +1634,14 @@ stats_data:
     ; unmistakable format, directly beneath the line it belongs to.
     .db INSTR_SET_PPU
     .word $2311 ; PPU address
+    ; A run continued from the autosave shows "AUTO SAVE  x1" here instead, so
+    ; it can be told apart; the byte is how much script that skips.
+    .db INSTR_AUTOSAVE_ROW, @level_row_end - $
+@level_row:
     .db "Level    "
     .db INSTR_SHOW_NUMBER
     .word WIN_LEVEL ; Data address
+@level_row_end:
     .db INSTR_SET_PPU
     ; Centred in the OTHER STATS column rather than right-aligned with the
     ; stat numbers above. The column's content runs cols 17-29 and the time

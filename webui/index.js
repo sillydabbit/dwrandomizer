@@ -175,9 +175,9 @@ class Rom extends Uint8Array {
  * @param spoilerLog The Spoiler Log checkbox
  */
 function addMapOption(spoilerLog) {
-    let input = ui.addOption('Cosmetic', 10, 14, 1, 'Generate Map',
-        'Generates a PNG of the map with labeled caves, towns, and zones.');
-    let container = ui.tabs['Cosmetic'].content.children[10];
+    let input = ui.addOption('Cosmetic', 12, 14, 1, 'Generate Map',
+        'Generates a labeled map of caves, towns, and zones.');
+    let container = ui.tabs['Cosmetic'].content.children[12];
     localStorage.removeItem('generateMap');     /* the old saved setting */
 
     let option = {
@@ -199,15 +199,35 @@ function addMapOption(spoilerLog) {
 }
 
 /**
+ * Greys out an option while another one is ticked, because the randomizer
+ * ignores it then. Random keeps it available, since that can also roll off.
+ * A greyed-out option keeps its setting.
+ *
+ * @param other The option that wins
+ * @param input The option to grey out
+ */
+function disabledBy(other, input) {
+    let sync = () => {
+        input.disabled = other.checked && !other.indeterminate;
+        input.closest('flagcontainer').classList.toggle('option-disabled',
+            input.disabled);
+    };
+    other.change(sync);
+    // flags typed in, or read from the URL, can change the other option
+    let updateInputs = ui.updateInputs.bind(ui);
+    ui.updateInputs = () => { updateInputs(); sync(); };
+    sync();
+}
+
+/**
  * Initializes the user interface
  */
 /**
  * Shows an option in its own row directly below another one, greyed out while
  * the one above is off (ticked or random turns it on). It is used for Stair
- * Shuffle's Hard Mode, which sits below Stair Shuffle in the bottom row of the
- * Gameplay tab: every tab has six rows, so it takes the space under the last
- * one instead of a cell of its own. A greyed-out option keeps its setting; the
- * randomizer ignores Hard Mode when Stair Shuffle is off or rolls off.
+ * Shuffle's Hard Mode, so leave the cell below Stair Shuffle empty. A
+ * greyed-out option keeps its setting; the randomizer ignores Hard Mode when
+ * Stair Shuffle is off or rolls off.
  *
  * @param above The option it belongs to
  * @param input The option to move below it
@@ -241,7 +261,7 @@ function setup_ui() {
         localStorage.flags = 'IVIAAVCAKACAAAAAAAAAAEAA'
     if (!localStorage.retainFlags)
         localStorage.retainFlags = 'AAAAAAAAAAAAAAAAAAAAAAAA'
-    ui = new Interface(15);
+    ui = new Interface(15, 20);
     ui.addTab('Gameplay');
     ui.addTab('Features');
     ui.addTab('Monsters');
@@ -259,17 +279,17 @@ function setup_ui() {
         'Player statistical growth at each level will be randomized.');
     ui.addTriOption('Gameplay',  6,  0, 0, 'Random Map',
         'The overworld map will be randomly generated.');
-    ui.addTriOption('Gameplay',  8,  1, 6, 'Random Spell Learning',
+    ui.addTriOption('Gameplay',  1,  1, 6, 'Random Spell Learning',
         'The order and level you learn spells will be random.');
-    ui.addTriOption('Gameplay',  1,  1, 4, 'Random Weapon Shops',
+    ui.addTriOption('Gameplay',  3,  1, 4, 'Random Weapon Shops',
         'The weapons available in each shop will be randomized.');
-    ui.addTriOption('Gameplay',  3,  1, 2, 'Random Weapon Prices',
+    ui.addTriOption('Gameplay',  5,  1, 2, 'Random Weapon Prices',
         'Pretty self-explanatory.');
-    ui.addTriOption('Gameplay',  5,  1, 0, 'Random XP Requirements',
+    ui.addTriOption('Gameplay',  7,  1, 0, 'Random XP Requirements',
         'Experience requirements for each level will be randomized.');
-    ui.addTriOption('Gameplay',  7,  2, 6, 'Heal/Hurt Before "More"',
+    ui.addTriOption('Gameplay',  9,  2, 6, 'Heal/Hurt Before "More"',
         'HEAL must come before HEALMORE; HURT before HURTMORE.');
-    let stairShuffle = ui.addTriOption('Gameplay', 10,  2, 2, 'Stair Shuffle',
+    let stairShuffle = ui.addTriOption('Gameplay',  8,  2, 2, 'Stair Shuffle',
         'Where stairs take you inside dungeons will be randomized.');
     let hardMode = ui.addTriOption('Gameplay', 11, 12, 6, 'Hard Mode',
         'Cave entrances can lead to any dungeon floor.');
@@ -293,6 +313,8 @@ function setup_ui() {
         'The fourth run attempt in any battle will always succeed.');
     ui.addTriOption('Features',  9,  2, 0, 'Permanent Radiant',
         'At least a 7x7 area will always be lit in dungeons.');
+    ui.addOption   ('Features',  8, 15, 0, 'Auto Save',
+        'Saves every 16 steps. Reloading costs half your gold.');
     ui.addTriOption('Monsters',  0,  5, 6, 'Random Monster Abilities',
         'Monster spells and abilities will be randomized.');
     ui.addTriOption('Monsters',  2,  5, 4, 'Random Monster Zones',
@@ -312,7 +334,7 @@ function setup_ui() {
         'All text will progress much faster.');
     ui.addTriOption('Shortcuts',  2,  7, 4, 'Speed Hacks',
         'Various aspects of the game will be much faster.');
-    ui.addTriOption('Shortcuts',  4,  7, 2, 'Open Charlock',
+    let openCharlock = ui.addTriOption('Shortcuts', 4,  7, 2, 'Open Charlock',
         'No need to create a bridge to enter Charlock Castle.');
     ui.addTriOption('Shortcuts',  6,  7, 0, 'Short Charlock',
         'Charlock Dungeon will be much shorter.');
@@ -350,8 +372,7 @@ function setup_ui() {
     ui.addTriOption('Challenge',  1, 13, 0, 'Treasure Guards',
         'Important items will have a mid-level monster guarding them.');
     ui.addTriOption('Challenge', 10,  8, 4, 'Oops All Treasure Guards',
-        'Chests and search spots with items will have a mid-level monster ' +
-        'guarding them.');
+        'Chests and search spots with items are guarded.');
     ui.addTriOption('Challenge',  3, 10, 0, 'Big Swamp',
         'Approximately 60% of the overworld will be poisonous swamp.');
     ui.addTriOption('Challenge',  5, 10, 2, 'Randomly Rotate/Mirror Dungeons',
@@ -360,11 +381,14 @@ function setup_ui() {
         "Prevent Erdrick's Armor from being in a chest in Charlock Castle.");
     ui.addTriOption('Challenge',  9, 10, 6, "Easy Charlock",
         "Make it slightly easier to run from high level monsters.");
+    let throneBridge = ui.addTriOption('Challenge', 11, 15, 6,
+        'Move Rainbow Bridge',
+        'Enter Charlock early. Use the Drop to reach the Dragonlord.');
+    disabledBy(openCharlock, throneBridge);
     ui.addTriOption('Challenge',  8, 11, 2, "Progressive Equipment",
-        "Equipment must be acquired in order. Erdrick's gear will never " +
-        "appear in the Throne Room.");
+        'Equipment must be acquired in order.');
 
-    ui.addTriOption('Cosmetic',  4, 11, 6, 'Modern Spell Names',
+    ui.addTriOption('Cosmetic',  6, 11, 6, 'Modern Spell Names',
         'Use spell names from more recent DQ releases.');
     ui.addTriOption('Cosmetic',  7, 11, 4, 'Noir Mode',
         "It's all black and white baby!");
@@ -372,17 +396,20 @@ function setup_ui() {
         'Music in each area will be randomized.');
     ui.addOption   ('Cosmetic',  2, 14, 6, 'Disable Music',
         'This disables the game music in most situations.');
-    ui.addOption   ('Cosmetic',  9, 14, 5, 'Disable Spell Flashing',
+    ui.addOption   ('Cosmetic',  5, 14, 5, 'Disable Spell Flashing',
         'Prevents the screen from flashing when you cast spells.', true);
-    ui.addOption   ('Cosmetic',   6, 14, 4, 'Show Death Counter',
+    ui.addOption   ('Cosmetic',   8, 14, 4, 'Show Death Counter',
         'The stats window will also have a death counter.');
-    let spoilerLog = ui.addOption('Cosmetic', 8, 14, 0, 'Spoiler Log',
-        'Changes the checksum and adds a SPOILERS header to the title ' +
-        'screen.');
+    let spoilerLog = ui.addOption('Cosmetic', 10, 14, 0, 'Spoiler Log',
+        'Changes the checksum. Title screen shows SPOILERS.');
     addMapOption(spoilerLog);
-    ui.addOption   ('Cosmetic',   3, 14, 3, 'Allow Custom Spell Names',
+    ui.addOption   ('Cosmetic',   4, 14, 3, 'Allow Custom Spell Names',
         'Allow spell names to be changed based on the chosen sprite.', true);
-    ui.addOption   ('Cosmetic',   5, 14, 2, 'Skip Original Credits',
+    ui.addOption   ('Cosmetic',  11, 15, 2, 'Winter Theme',
+        'Winter has come to Alefgard.');
+    ui.addOption   ('Cosmetic',  9, 15, 4, 'Alternate Theme',
+        'New graphics for forests, doors, shop signs and more.');
+    ui.addOption   ('Cosmetic',   3, 14, 2, 'Skip Original Credits',
         'Skip the original credits and go straight to stat scroll.', true);
 
     // player sprite

@@ -177,10 +177,16 @@ window.addEventListener('hashchange', event => {
  * The main user interface class
  */
 class Interface {
-    constructor(flagSize) {
+    /**
+     * @param minFlagSize The number of flag bytes a flag string always holds
+     * @param flagSize The number of flag bytes there are. Those past
+     *      minFlagSize are left out of the flag string while they are all 0.
+     */
+    constructor(minFlagSize, flagSize) {
         if (Interface._instance)
             throw 'Only one instance of this class can exist at once';
         Interface._instance = this;
+        this.minFlagSize = minFlagSize;
         this.flagSize = flagSize;
         this.flagBytes = new Uint8Array(flagSize);
         this.inputs = [];
@@ -218,12 +224,12 @@ class Interface {
 
          let flagsSeed = this.create('div', null, {
             'display': 'grid',
-            'grid-template-columns': '50% 50%',
+            'grid-template-columns': '55% 45%',
             'padding': '0.2em'
         });
         let flagsDiv = this.create('div', 'Flags: ');
         this.flagsEl = this.create('input', null, {
-            'width':  '240px'
+            'width':  '280px'   // 32 characters
         });
         this.flagsEl.id = 'flags';
         this.flagsEl.value = localStorage.flags
@@ -296,6 +302,35 @@ class Interface {
                 el.style.setProperty(key, style[key]);
         }
         return el;
+    }
+
+    /**
+     * Encodes flag bytes as a flag string. Trailing groups of 5 bytes (8
+     * characters) that are all 0 are dropped, down to minFlagSize, so a
+     * string that uses none of the newer options stays the same as ever.
+     *
+     * @param bytes The flag bytes
+     * @return The base32 encoded flags
+     */
+    encodeFlags(bytes) {
+        let size = this.flagSize;
+        while (size > this.minFlagSize
+                && bytes.subarray(size - 5, size).every(b => b == 0))
+            size -= 5;
+        return base32.encode(bytes.subarray(0, size));
+    }
+
+    /**
+     * Decodes a flag string of any length. What a short one leaves out is 0
+     * and anything past flagSize bytes is ignored.
+     *
+     * @param flags The base32 encoded flags
+     * @return The flag bytes, always flagSize of them
+     */
+    decodeFlags(flags) {
+        let bytes = new Uint8Array(this.flagSize);
+        bytes.set(base32.decode(flags || '').subarray(0, this.flagSize));
+        return bytes;
     }
 
     /**
@@ -391,12 +426,12 @@ class Interface {
      */
     setHash() {
         window.ignoreHashChange = true;
-        let decoded = base32.decode(this.flagsEl.value)
-        let retain = base32.decode(localStorage.retainFlags);
+        let decoded = this.decodeFlags(this.flagsEl.value);
+        let retain = this.decodeFlags(localStorage.retainFlags);
         for (let i=0; i < decoded.length; i++) {
             decoded[i] &= ~retain[i];
         }
-        let flags = base32.encode(decoded);
+        let flags = this.encodeFlags(decoded);
         location.hash = ('flags=' + flags + '&seed=' + this.seedEl.value);
         window.ignoreHashChange = false;
     }
@@ -456,9 +491,9 @@ class Interface {
             if (input.dataset.retain)
                 retain[bytepos] |= input.getValue() << shift;
         }
-        let encoded = base32.encode(this.flagBytes);
+        let encoded = this.encodeFlags(this.flagBytes);
         localStorage.setItem('flags', encoded);
-        localStorage.setItem('retainFlags', base32.encode(retain));
+        localStorage.setItem('retainFlags', this.encodeFlags(retain));
         this.flagsEl.value = encoded;
         this.updateSummary()
         this.setHash();
@@ -469,14 +504,12 @@ class Interface {
      * Updates the flag bytes based upon the value in the flags input field
      */
     updateFlagBytes() {
-        this.flagBytes = base32.decode(this.flagsEl.value);
-        if (localStorage.retainFlags) {
-            let decoded = base32.decode(localStorage.retainFlags);
-            for (let i=0; i < decoded.length; i++) {
-                this.flagBytes[i] |= decoded[i];
-            }
+        this.flagBytes = this.decodeFlags(this.flagsEl.value);
+        let retain = this.decodeFlags(localStorage.retainFlags);
+        for (let i=0; i < retain.length; i++) {
+            this.flagBytes[i] |= retain[i];
         }
-        let flags = base32.encode(this.flagBytes);
+        let flags = this.encodeFlags(this.flagBytes);
         this.flagsEl.value = flags;
         return this.flagBytes;
     }
@@ -572,7 +605,9 @@ class Interface {
         this.tabBar.append(tab);
         let content = this.create('tabcontent');
         content.id = name + '-flags'
-        for (let i=0; i < 12; i++) {
+        // two columns: six rows, and a seventh for Cosmetic
+        let cells = name == 'Cosmetic' ? 14 : 12;
+        for (let i=0; i < cells; i++) {
             content.append(this.create('flagcontainer'))
         }
         this.tabContainer.append(content);

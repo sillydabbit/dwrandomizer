@@ -65,9 +65,18 @@ static void update_flags(dw_rom *rom)
     size_t i;
     uint8_t tmp;
 
-    /* The last 2 bytes do not contain maybe flags. */
+    /* Bytes 13 and 14 do not contain maybe flags. */
     for (i=0; i < 13; i++) {
         rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
+        rom->flags[i] &= 0x55;
+    }
+    /* The bytes past the original 15 draw a random number only when one of
+     * their options is left to the seed. A draw shifts every later one, so
+     * drawing for all of them would change the game that every existing seed
+     * and flag string makes. */
+    for (i=FLAG_BYTES_ORIGINAL; i < FLAG_BYTES; i++) {
+        if (rom->flags[i] & 0xaa)
+            rom->flags[i] |= (rom->flags[i] >> 1) & 0x55 & mt_rand(0, 0xff);
         rom->flags[i] &= 0x55;
     }
     if (RANDOM_MAP_SIZE(rom) == 0xc0) {
@@ -80,6 +89,10 @@ static void update_flags(dw_rom *rom)
      * never shuffles the stairs on its own. */
     if (!STAIR_SHUFFLE(rom))
         rom->flags[12] &= ~0xc0;
+    /* Open Charlock takes the Rainbow Drop out of the game, so there would be
+     * nothing to use at the bridge. It wins, also when it was rolled. */
+    if (OPEN_CHARLOCK(rom))
+        rom->flags[15] &= ~0xc0;
 }
 
 /**
@@ -115,10 +128,10 @@ static BOOL dwr_init(dw_rom *rom, const char *input_file, char *flags)
     fclose(input);
 
     rom->content = &rom->header[0x10];
-    strncpy((char *)rom->flags_encoded, flags, 24);
-    rom->flags_encoded[24] = '\0'; /* Make sure it's null terminated */
+    strncpy((char *)rom->flags_encoded, flags, FLAG_CHARS);
+    rom->flags_encoded[FLAG_CHARS] = '\0'; /* Make sure it's null terminated */
     rom->map.flags = rom->flags;
-    memset(rom->flags, 0, 15);
+    memset(rom->flags, 0, sizeof(rom->flags));
     base32_decode(rom->flags_encoded, rom->flags);
     update_flags(rom);
 
@@ -755,6 +768,38 @@ static void open_charlock(dw_rom *rom)
         if (is_quest_item(rom->search_table->item[i]))
                 rom->search_table->item[i] = 0;
     }
+}
+
+/**
+ * Takes away the first bridge in the garden of Charlock's throne room, on the
+ * only way to the Dragonlord, and makes the Rainbow Drop build that one.
+ * place_charlock() leaves the way into Charlock open, and check_quest_items()
+ * lets quest items be anywhere in front of the missing bridge.
+ *
+ * The game remembers a used Rainbow Drop in bit 3 of $cf, which is saved. Its
+ * own rule for the bridge outside Charlock stays, but changes nothing there.
+ *
+ * Must follow the functions that change the music.
+ *
+ * @param rom The rom struct
+ */
+static void throne_room_bridge(dw_rom *rom)
+{
+    if (!THRONE_ROOM_BRIDGE(rom))
+        return;
+
+    printf("Moving the Rainbow Drop's bridge into Charlock...\n");
+    set_dungeon_tile(rom, CHARLOCK_THRONE_ROOM, 27, 12, TOWN_TILE_WATER);
+    add_hook(rom, JSR, 0x2cef, THRONE_BRIDGE_TILE);
+    vpatch(rom, 0x2cf2, 1, 0xea);        /* NOP */
+
+    /* used from the last bit of land before the gap ... */
+    rom->map.rainbow_drop->map = CHARLOCK_THRONE_ROOM;
+    rom->map.rainbow_drop->x = 26;
+    rom->map.rainbow_drop->y = 12;
+    vpatch(rom, 0xdebe, 1, 0x02);        /* ... to the right, not the left */
+    /* carry on with this floor's music instead of the overworld's */
+    vpatch(rom, 0xdf01, 1, rom->music[CHARLOCK_THRONE_ROOM - 1]);
 }
 
 /**
@@ -1443,6 +1488,24 @@ static void other_patches(dw_rom *rom)
     vpatch(rom, 0xcebf, 3, 0x4c, 0x04, 0xcf);  /* skip over the zone 0 code */
     vpatch(rom, 0xe74d, 1, 9);  /* buff the hurt spell */
     vpatch(rom, 0xdbc1, 1, 18);  /* buff the heal spell */
+    /*
+     * Cursed heroes are turned away at the castle gate, and the King throws
+     * one out who died, but nothing checks for a curse when a saved game is
+     * continued. Use the King's own code for that too.
+     */
+    vpatch(rom, 0xca1b, 2, 0xc9, 0xc6);  /* JSR $c6c9 instead of $cb47 */
+    vpatch(rom, 0xc6c9, 18,
+        0x20, 0x47, 0xcb,  /* JSR $cb47  ; start in the throne room        */
+        0xa5, 0xcf,        /* LDA $cf                                      */
+        0x29, 0xc0,        /* AND #$c0   ; death necklace or cursed belt   */
+        0xf0, 0x08,        /* BEQ $c6da                                    */
+        0x68,              /* PLA        ; not back to the King's greeting */
+        0x68,              /* PLA                                          */
+        0x20, 0xe7, 0xed,  /* JSR $ede7  ; "Leave at once", and out        */
+        0x4c, 0x9b, 0xca,  /* JMP $ca9b  ; the main loop                   */
+        0x60               /* RTS                                          */
+    );
+
     /* fixing some annoying roaming npcs */
     vpatch(rom, 0x18ee, 1, 0xa7); /* move the stupid old man from the item shop */
     vpatch(rom, 0x90f,  1, 0x6f); /* quit ignoring the customers */
@@ -2307,6 +2370,79 @@ static inline void noir_replace(uint8_t *pal_start, uint8_t *pal_end) {
 }
 
 /**
+ * Covers the world in snow. This is Cyberdark86's Winter Theme, cut down to the
+ * bytes that differ from the stock rom so that none of our own patches are
+ * undone. It runs after the checksum is taken: a seed is the same game with it
+ * on or off.
+ *
+ * @param rom The rom struct
+ * @param sprite_name The hero sprite chosen by the user
+ */
+static void winter_theme(dw_rom *rom, const char *sprite_name)
+{
+    /* part of the original hero, facing down */
+    static const uint8_t loto[] = {
+        0x02, 0x04, 0x04, 0x0c, 0x04, 0x3e, 0x7f, 0x1f,
+        0x23, 0x3f, 0x1f, 0x0f, 0x0f, 0x3f, 0x7f, 0x3f
+    };
+
+    if (!WINTER_THEME(rom))
+        return;
+
+    printf("Let it snow...\n");
+
+    /* palettes */
+    vpatch(rom, 0x01a48,    1,  0x21);
+    vpatch(rom, 0x01a4b,    3,  0x30,  0x30,  0x10);
+    vpatch(rom, 0x01a4f,    1,  0x30);
+    vpatch(rom, 0x01a51,    1,  0x21);
+    vpatch(rom, 0x01a58,    1,  0x21);
+    vpatch(rom, 0x01a5c,    2,  0x30,  0x10);
+    vpatch(rom, 0x01a5f,    1,  0x30);
+    /* The window borders in caves. The original has 0x11 here, darker than on
+     * every other map. */
+    vpatch(rom, 0x01a68,    1,  0x21);
+    vpatch(rom, 0x01a75,    1,  0x21);
+    /* The armor of the original hero only. Every other sprite keeps the colors
+     * it was drawn for. "Loto" can also be a custom sprite patched into the
+     * input rom, so look at the graphics too. */
+    if (!strcmp(sprite_name, "Loto") && rom->content[0x1a8d] == 0x12 &&
+            !memcmp(&rom->content[0x12400], loto, sizeof(loto)))
+        vpatch(rom, 0x01a8d,    1,  0x11);
+
+    /* The Rainbow Drop cycles the color of the water, and then sets it to the
+     * stock blue without looking at the palette. End on the snowy one, and
+     * start a step later because reaching the end color is what stops it. */
+    vpatch(rom, 0x0deca,    1,  0x22);
+    vpatch(rom, 0x0deec,    1,  0x22);
+    vpatch(rom, 0x0def8,    1,  0x21);
+
+    /* graphics */
+    vpatch(rom, 0x11610,   16,  0x60,  0x60,  0x60,  0x60,  0x60,  0x60,  0x60,
+            0x60,  0x60,  0x60,  0x60,  0x60,  0x60,  0x60,  0x60,  0x60);
+    vpatch(rom, 0x11620,   16,  0x00,  0xff,  0xff,  0x00,  0x00,  0x00,  0x00,
+            0x00,  0x00,  0xff,  0xff,  0x00,  0x00,  0x00,  0x00,  0x00);
+    vpatch(rom, 0x11630,   16,  0x00,  0xfe,  0xfe,  0x00,  0x00,  0x00,  0x00,
+            0x00,  0x00,  0xfe,  0xfe,  0x00,  0x00,  0x00,  0x00,  0x00);
+    vpatch(rom, 0x11640,   16,  0x00,  0x3f,  0x7f,  0x70,  0x60,  0x60,  0x60,
+            0x60,  0x00,  0x3f,  0x7f,  0x70,  0x60,  0x60,  0x60,  0x60);
+    vpatch(rom, 0x11650,   16,  0x60,  0x60,  0x60,  0x60,  0x70,  0x7f,  0x3f,
+            0x00,  0x60,  0x60,  0x60,  0x60,  0x70,  0x7f,  0x3f,  0x00);
+    vpatch(rom, 0x11660,   16,  0x06,  0x06,  0x06,  0x06,  0x06,  0x06,  0x06,
+            0x06,  0x06,  0x06,  0x06,  0x06,  0x06,  0x06,  0x06,  0x06);
+    vpatch(rom, 0x11670,   16,  0x00,  0xfc,  0xfe,  0x0e,  0x06,  0x06,  0x06,
+            0x06,  0x00,  0xfc,  0xfe,  0x0e,  0x06,  0x06,  0x06,  0x06);
+    vpatch(rom, 0x11680,   16,  0x00,  0x00,  0x00,  0x00,  0x00,  0xff,  0xff,
+            0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0xff,  0xff,  0x00);
+    vpatch(rom, 0x11690,   16,  0x06,  0x06,  0x06,  0x06,  0x0e,  0xfe,  0xfc,
+            0x00,  0x06,  0x06,  0x06,  0x06,  0x0e,  0xfe,  0xfc,  0x00);
+    vpatch(rom, 0x11a80,   16,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,
+            0xff,  0xef,  0xdf,  0xbf,  0x7f,  0xfe,  0xfd,  0xfb,  0xf7);
+    vpatch(rom, 0x11f60,   16,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,  0xff,
+            0xff,  0xee,  0xdd,  0xbb,  0x77,  0xee,  0xdd,  0xbb,  0x77);
+}
+
+/**
  * What? No color? This causes the PPU to stay in black and white mode.
  *
  * @param rom The rom struct.
@@ -2327,6 +2463,74 @@ static void noir_mode(dw_rom *rom)
     noir_replace(&rom->content[0xbe02], &rom->content[0xbe0b]);
 //     noir_replace(&rom->content[0xefab], &rom->content[0xefb6]); // DL
 //     noir_replace(&rom->content[0x3d41], &rom->content[0x3d4c]); // DL
+}
+
+/**
+ * Redraws the forest, barrier, door, shop and inn signs, town wall and a few
+ * other map blocks. Graphics only, and it runs after the checksum is taken: a
+ * seed is the same game with it on or off.
+ *
+ * @param rom The rom struct
+ */
+static void alternate_theme(dw_rom *rom)
+{
+    if (!ALTERNATE_THEME(rom))
+        return;
+
+    printf("Using the alternate theme...\n");
+
+    vpatch(rom, 0x10620,   16,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,
+            0x00,  0xa5,  0x42,  0xa5,  0x00,  0x00,  0x00,  0x3c,  0x42);
+    vpatch(rom, 0x116d0,   16,  0x00,  0x00,  0x00,  0x7f,  0x7f,  0x7c,  0x78,
+            0x00,  0x40,  0x7f,  0x00,  0x7f,  0x7f,  0x7c,  0x78,  0x00);
+    vpatch(rom, 0x116e0,   16,  0x00,  0x00,  0x00,  0xfe,  0xfe,  0x3e,  0x1e,
+            0x00,  0x02,  0xfe,  0x00,  0xfe,  0xfe,  0x3e,  0x1e,  0x00);
+    vpatch(rom, 0x116f0,   16,  0x00,  0x3f,  0x7f,  0x7f,  0x7f,  0x3f,  0x00,
+            0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x3f);
+    vpatch(rom, 0x11700,   16,  0x00,  0xfc,  0xfe,  0xfe,  0xfe,  0xfc,  0x00,
+            0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0xfc);
+    vpatch(rom, 0x11710,   16,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,
+            0x00,  0x7f,  0x7f,  0x7f,  0x7f,  0x7f,  0x7f,  0x7f,  0x00);
+    vpatch(rom, 0x11720,   16,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,
+            0x00,  0xfe,  0xfe,  0xfe,  0xfe,  0xfe,  0xfe,  0xfe,  0x00);
+    vpatch(rom, 0x117f0,   16,  0xbf,  0xef,  0xfd,  0x7f,  0xc3,  0x81,  0x00,
+            0x00,  0x40,  0x10,  0x02,  0x80,  0x3c,  0x7e,  0xff,  0xbf);
+    vpatch(rom, 0x118e0,   16,  0x42,  0xa5,  0x5a,  0x2c,  0x34,  0x5a,  0xa5,
+            0x42,  0xc3,  0xe7,  0x7e,  0x3c,  0x3c,  0x7e,  0xe7,  0xc3);
+    vpatch(rom, 0x118f0,   16,  0xf3,  0xcf,  0x18,  0x22,  0x2a,  0x6a,  0x68,
+            0x6b,  0xf7,  0xc0,  0x80,  0x02,  0x0a,  0x2a,  0x2b,  0x2c);
+    vpatch(rom, 0x11900,   16,  0xf7,  0xfb,  0x0c,  0x42,  0x52,  0x51,  0x15,
+            0xd5,  0xf7,  0x03,  0x01,  0x40,  0x50,  0x50,  0xd4,  0x34);
+    vpatch(rom, 0x11910,   16,  0x68,  0x6a,  0x6a,  0x6a,  0x6a,  0x6a,  0x7f,
+            0x00,  0x2b,  0x2a,  0x2a,  0x2a,  0x2a,  0x2a,  0x00,  0x00);
+    vpatch(rom, 0x11920,   16,  0x15,  0x55,  0x55,  0x55,  0x55,  0x55,  0xff,
+            0x00,  0xd4,  0x54,  0x54,  0x54,  0x54,  0x54,  0x00,  0x00);
+    vpatch(rom, 0x11930,   16,  0x03,  0x1c,  0x23,  0x5f,  0x5f,  0x5f,  0x5f,
+            0x5f,  0x00,  0x00,  0x01,  0x01,  0x01,  0x01,  0x01,  0x1f);
+    vpatch(rom, 0x11940,   16,  0xc0,  0x20,  0xc0,  0xf8,  0xf8,  0xf8,  0xf8,
+            0xf8,  0x00,  0x18,  0x84,  0x82,  0x82,  0x82,  0x82,  0xfa);
+    vpatch(rom, 0x11950,   16,  0x5f,  0x5f,  0x5f,  0x5f,  0x2f,  0x13,  0x0c,
+            0x03,  0x1f,  0x01,  0x01,  0x01,  0x01,  0x01,  0x00,  0x00);
+    vpatch(rom, 0x11960,   16,  0xf8,  0xf8,  0xf8,  0xf8,  0xf0,  0xc0,  0x00,
+            0xc0,  0xfa,  0x82,  0x82,  0x82,  0x84,  0x88,  0x30,  0x00);
+    vpatch(rom, 0x11970,   16,  0x00,  0x7f,  0xff,  0xff,  0xc5,  0xec,  0xed,
+            0xed,  0x00,  0x7f,  0x80,  0x80,  0x80,  0x80,  0x80,  0x80);
+    vpatch(rom, 0x11980,   16,  0x00,  0xfe,  0xff,  0xff,  0xad,  0xa5,  0x29,
+            0xad,  0x00,  0xfe,  0x01,  0x01,  0x01,  0x01,  0x01,  0x01);
+    vpatch(rom, 0x11990,   16,  0xc7,  0xff,  0x7f,  0x01,  0x01,  0x01,  0x01,
+            0x00,  0x80,  0x80,  0x7f,  0x01,  0x01,  0x01,  0xff,  0xff);
+    vpatch(rom, 0x119a0,   16,  0xff,  0xff,  0xfe,  0x80,  0x80,  0x80,  0x80,
+            0x00,  0x01,  0x01,  0xfe,  0x80,  0x80,  0x80,  0xff,  0xff);
+    vpatch(rom, 0x119b0,   16,  0xff,  0xff,  0xff,  0xff,  0xf0,  0xc0,  0x80,
+            0x00,  0xf0,  0xc5,  0x95,  0x50,  0x40,  0x0f,  0x3f,  0x7f);
+    vpatch(rom, 0x119c0,   16,  0xff,  0xff,  0xff,  0xff,  0x0f,  0x03,  0x01,
+            0x00,  0x0f,  0x53,  0x55,  0x04,  0x00,  0xf0,  0xfc,  0xfe);
+    vpatch(rom, 0x119f0,   16,  0x33,  0x00,  0x48,  0x78,  0x30,  0x09,  0x8f,
+            0x86,  0x00,  0x00,  0x02,  0x02,  0x00,  0x00,  0x20,  0x20);
+    vpatch(rom, 0x11f30,   16,  0x00,  0x00,  0x00,  0xf8,  0xf8,  0xf8,  0xf8,
+            0xf8,  0x00,  0xfe,  0x02,  0xfa,  0xfa,  0xfa,  0xfa,  0xfa);
+    vpatch(rom, 0x11f70,   16,  0x00,  0x00,  0x00,  0x1f,  0x1f,  0x1f,  0x1f,
+            0x1f,  0x00,  0x7f,  0x40,  0x5f,  0x5f,  0x5f,  0x5f,  0x5f);
 }
 
 /**
@@ -2438,6 +2642,43 @@ static void write_spell_levels(dw_rom *rom)
 }
 
 /**
+ * Saves the game to the third adventure log every 16 steps, so a power failure
+ * costs a few seconds of play. Continuing from it starts in Tantegel, as with
+ * any other log, costs half the gold, is counted on the stats screen, and
+ * carries on in the player's own log.
+ *
+ * Runs after the checksum is taken: a seed is the same game with it on or off.
+ * Must follow the step counter's hooks, which it takes the place of.
+ *
+ * @param rom The rom struct
+ */
+static void autosave(dw_rom *rom)
+{
+    /* " ADVENTURE LOG 3" in each of the menus that can list it */
+    const uint16_t menus[] = { 0x7322, 0x734b, 0x7374, 0x73ae, 0x7427, 0x7454,
+                               0x7481, 0x74c1 };
+    size_t i;
+
+    if (!AUTOSAVE(rom))
+        return;
+
+    printf("Enabling Auto Save...\n");
+
+    add_hook(rom, JSR, 0x3265, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x335f, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x33eb, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0x3517, AUTOSAVE_STEP);
+    add_hook(rom, JSR, 0xf8be, AUTOSAVE_CONTINUE);
+    /* a new game, or a copy of a log, can only go in the first two logs */
+    vpatch(rom, 0xf987, 1, 0x03);
+    for (i=0; i < sizeof(menus) / sizeof(menus[0]); i++) {
+        /* " AUTO SAVE      " */
+        vpatch(rom, menus[i], 16, 0x81, 0x24, 0x38, 0x37, 0x32, 0x81, 0x36,
+                0x24, 0x39, 0x28, 0x81, 0x81, 0x81, 0x81, 0x81, 0x81);
+    }
+}
+
+/**
  * Sets up the extra expansion banks
  *
  * @param rom The rom struct
@@ -2514,6 +2755,8 @@ void setup_expansion(dw_rom *rom)
     nop(rom, 0xe22d, 3);
     add_hook(rom, JSR, 0xd834, KEY_FROM_SHOP);
     nop(rom, 0xd837, 1);
+
+    autosave(rom);
 
     bank_3_patch(rom);
     fill_expansion(rom);
@@ -2681,6 +2924,7 @@ uint64_t dwr_randomize(const char* input_file, uint64_t seed, char *flags,
     modern_spell_names(&rom);
     randomize_music(&rom);
     disable_music(&rom);
+    throne_room_bridge(&rom);    /* after the music functions */
 
     no_numbers(&rom);
     invisible_hero(&rom);
@@ -2700,9 +2944,11 @@ uint64_t dwr_randomize(const char* input_file, uint64_t seed, char *flags,
 
     skip_vanilla_credits(&rom);
     setup_expansion(&rom);
+    winter_theme(&rom, sprite_name);
     sprite(&rom, sprite_name);
     invisible_npcs(&rom); // in case the custom sprite also changed NPCS.
     noir_mode(&rom);
+    alternate_theme(&rom);
 
     printf("Checksum: %016"PRIx64"\n", crc);
     if (!dwr_write(&rom, output_file)) {

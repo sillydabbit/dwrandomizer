@@ -258,6 +258,9 @@ static const struct {
 #ifdef PERMANENT_RADIANT
     { TAB_FEATURES,   2, 0, TRUE,  "Permanent Radiant" },
 #endif
+#ifdef AUTOSAVE
+    { TAB_FEATURES,  15, 0, FALSE, "Auto Save" },
+#endif
     { TAB_MONSTERS,   5, 6, TRUE,  "Random Monster Abilities" },
     { TAB_MONSTERS,   5, 4, TRUE,  "Random Monster Zones" },
     { TAB_MONSTERS,   5, 2, TRUE,  "Random Monster Stats" },
@@ -288,11 +291,20 @@ static const struct {
     { TAB_CHALLENGE, 10, 2, TRUE,  "Randomly Rotate/Mirror Dungeons" },
     { TAB_CHALLENGE, 10, 4, TRUE,  "No Armor in Charlock" },
     { TAB_CHALLENGE, 10, 6, TRUE,  "Easy Charlock" },
+#ifdef THRONE_ROOM_BRIDGE
+    { TAB_CHALLENGE, 15, 6, TRUE,  "Move Rainbow Bridge" },
+#endif
 #ifdef PROGRESSIVE_EQUIPMENT
     { TAB_CHALLENGE, 11, 2, TRUE,  "Progressive Equipment" },
 #endif
     { TAB_COSMETIC,  11, 6, TRUE,  "Modern Spell Names" },
     { TAB_COSMETIC,  11, 4, TRUE,  "Noir Mode" },
+#ifdef WINTER_THEME
+    { TAB_COSMETIC,  15, 2, FALSE, "Winter Theme" },
+#endif
+#ifdef ALTERNATE_THEME
+    { TAB_COSMETIC,  15, 4, FALSE, "Alternate Theme" },
+#endif
     { TAB_COSMETIC,  14, 7, FALSE, "Shuffle Music" },
     { TAB_COSMETIC,  14, 6, FALSE, "Disable Music" },
     { TAB_COSMETIC,  14, 5, FALSE, "Disable Spell Flashing" },
@@ -947,7 +959,7 @@ static void add_flags(char **pos, char *end, dw_rom *rom)
     size_t i, j, count, half;
     int tab, left = 0;
     size_t in_tab[sizeof(options) / sizeof(options[0])];
-    uint8_t typed[16] = { 0 };
+    uint8_t typed[FLAG_BYTES + 1] = { 0 };   /* as rom->flags */
 
     base32_decode(rom->flags_encoded, typed);
 

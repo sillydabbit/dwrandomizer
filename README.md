@@ -9,7 +9,7 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 **Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
-Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.4`.
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.4.0`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
@@ -54,6 +54,17 @@ they always have. Takes over from the regular Treasure Guards option when both a
 Fights can now happen in towns, which the original game never does. Townspeople finish their
 step before the fight starts, so they don't walk out of step afterwards.
 
+#### Move Rainbow Bridge ####
+*Challenge tab*
+
+You can walk into Charlock from the start, but one of the bridges on the Dragonlord's floor is gone. Use
+the Rainbow Drop at the gap in the garden to bring it back and reach him.
+
+This puts nearly all of Charlock's chests in play: the Stones, the Harp and Erdrick's Token can be in any of
+them, so you may have to go in early. They are never in the one spot behind the missing bridge, though
+Erdrick's Sword or Armor still can be. It works with Short Charlock and Stair Shuffle. Open Charlock takes
+the Rainbow Drop out of the game, so this does nothing with it on.
+
 #### Guaranteed Gold Grind ####
 *Shortcuts tab*
 
@@ -75,6 +86,36 @@ way Permanent Repel handles REPEL).
 At least a 3x3 area is always lit in Tablet Cave (Erdrick's Cave), and only there - other caves are
 unaffected. With Stair Shuffle on, the free light stays in Tablet Cave rather than following you
 into a connected dungeon. Permanent Torch and Permanent Radiant both override this option.
+
+#### Auto Save ####
+*Features tab*
+
+Saves your game to the third adventure log every 16 steps, so a power failure costs a few
+seconds of play instead of everything since your last visit to the King. To pick the game back up,
+continue from **AUTO SAVE** on the adventure log menu. You start in Tantegel, as with any other save,
+and the King goes back to saving in your own log, as always. If you were cursed, he turns you out of
+the castle.
+
+**Continuing from AUTO SAVE costs half your gold**, so that switching the power off isn't a free way
+home after a gold grind. Your HP, MP, experience and items come back as they were, and continuing
+from your own log is still free. The **OTHER STATS** page at the end shows **AUTO SAVE** and how many
+times you continued from it, in place of your level. If you never did, the page doesn't change.
+
+The third log is taken by the auto save, so new games can only use the first two, and the auto save is
+always of the last game you played. It doesn't change the seed: everything is in the same place and the
+checksum matches with it on or off.
+
+#### Winter Theme ####
+*Cosmetic tab*
+
+Covers the world in snow. It's only a different look: the seed and the checksum are the same with it on
+or off, and it works with every hero sprite, including one already patched into your ROM.
+
+#### Alternate Theme ####
+*Cosmetic tab*
+
+New graphics for the forests, doors, barriers, shop and inn signs, town walls and a few other parts of
+the map. It's only a different look: the seed and the checksum are the same with it on or off.
 
 #### Spoiler Log ####
 *Cosmetic tab*
@@ -117,7 +158,8 @@ After the credits, three new pages join the stats loop:
   page holds ten rows, so if you picked up all eleven items, the Fighter's Ring is left off.
 - **SPELL / LEVEL / TIME** - each spell you learned, the level you learned it at, and when.
   Spells learned at the same level share one time, shown once on the first of them.
-- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at.
+- **OTHER STATS** - the original stats plus **Steps** and the **Level** you finished at (or **AUTO
+  SAVE**, if you ever continued from the [auto save](#auto-save)).
 
 The Play Time on that page now shows every hundredth of a second; the original could only show 59
 of the 100.
@@ -155,6 +197,8 @@ These bugs from the main randomizer are fixed here:
   another at the same position on a different map until you went back to the overworld.
 - **Chests that could never be opened:** with Random Chest Locations and rotated dungeons on, a chest
   rotated into a dungeon's top-left corner always looked opened, so its item could not be taken.
+- **Continuing a save while cursed:** the King now turns you out of the castle, as he already did when you
+  died or walked back in. Before, you could start the game in the throne room with a curse.
 
 ## Known Issues ##
 
@@ -171,3 +215,5 @@ edition" lettering uses **Annifont** by Annie de la Vega (freeware, non-commerci
 
 The 53 hero sprites added in this edition are by **Angel FM**, **sillydabbit**, **Zatrex17**,
 **Dwedit** and **HoodyTwoShoes** - thank you. Most were made with **Avodroc42**'s sprite tool.
+
+The Winter Theme is by **Cyberdark86**, with thanks to **Angel FM** and friends.

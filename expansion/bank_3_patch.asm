@@ -460,7 +460,9 @@ exp_dispatch:
 .word exp_snapshot_spell_time  ; 24
 .word exp_throne_exit          ; 26
 .word exp_key_gained           ; 28
-; .word exp_torch_in_battle      ; 30
+.word exp_autosave             ; 30
+.word exp_autosave_continue    ; 32
+; .word exp_torch_in_battle      ; 34
 
 @dispatch_end:
 .if @dispatch_end > $c4f5
@@ -726,6 +728,63 @@ key_from_shop:          ; replaces "sta $bd / inc $bf" at $d834, the key shop's
     jsr exec_expansion_sub
     pla
     tay
+    rts
+
+; *** Autosave ***
+; Hooked by autosave() in dwr.c, and only when the flag is on. The save itself
+; is exp_autosave in exp_bank_3.
+
+autosave_step:          ; takes step_counter's place in the four movement
+                        ; handlers. Every 16th step, starting with the first,
+                        ; saves the game before the step is taken: the main
+                        ; thread is between frames there, and the tile's
+                        ; effects have not run yet, so the hero is alive.
+    lda STEP_COUNT
+    and #$0f
+    bne +
+    ldy #30
+    jsr exec_expansion_sub
++   jmp step_counter
+
+autosave_continue:      ; replaces "jsr $fac1" (load the log in $6039) at $f8be,
+                        ; the only one that starts play. The others check the
+                        ; logs at power on or change the message speed, and must
+                        ; keep seeing the log they asked for. The caller
+                        ; ignores what this leaves in A.
+    jsr $fac1
+    lda $6039
+    cmp #2
+    bne +
+    ldy #32
+    jsr exec_expansion_sub
++   rts
+
+; *** Move Rainbow Bridge ***
+throne_bridge_tile:     ; replaces "sta $3c / cmp #$17" at $acef, where the tile
+                        ; lookup has just worked out what is at ($42, $43) on
+                        ; a map other than the overworld. Hooked by
+                        ; throne_room_bridge() in dwr.c, which also puts water
+                        ; where the bridge belongs. The game does the same for
+                        ; its overworld bridge ($ac3b) and for the hidden stairs
+                        ; behind the throne ($ad17). Called for every tile that
+                        ; is drawn or walked on, so no bank switch here.
+    sta $3c
+    lda MAP_INDEX
+    cmp #6              ; the throne room
+    bne +
+    lda $42
+    cmp #27
+    bne +
+    lda $43
+    cmp #12
+    bne +
+    lda $cf
+    and #8              ; the Rainbow Drop has been used
+    beq +
+    lda #$0a            ; a bridge
+    sta $3c
++   lda $3c
+    cmp #$17
     rts
 
 .if $ > $f35b

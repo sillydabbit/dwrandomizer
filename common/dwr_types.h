@@ -313,13 +313,24 @@ typedef struct {
     uint8_t key_access;
 } dw_map;
 
+/*
+ * The flag string is base32: 8 characters for every 5 flag bytes. The first
+ * 15 bytes (24 characters) are the original layout. Options added since go in
+ * the bytes after them, and a shorter string leaves those at 0, so 0 has to
+ * mean "off" for every new option. 32 characters is also one full line of the
+ * title screen.
+ */
+#define FLAG_BYTES_ORIGINAL 15
+#define FLAG_BYTES          20
+#define FLAG_CHARS          32
+
 /** A struct for the rom data */
 typedef struct {
     uint8_t *header;
     uint8_t *content;
     uint8_t *expansion;
-    unsigned char flags_encoded[25];
-    uint8_t flags[15];
+    unsigned char flags_encoded[FLAG_CHARS + 1];
+    uint8_t flags[FLAG_BYTES + 1]; /* base32_decode() clears one byte extra */
     uint8_t chest_access[31];
     uint64_t seed;
     dw_map map;
