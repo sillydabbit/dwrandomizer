@@ -9,7 +9,7 @@ tuned experience, use [dwrandomizer.com](https://dwrandomizer.com/release).
 **Generate a seed here: [sillydabbit.github.io/dwrandomizer](https://sillydabbit.github.io/dwrandomizer/)**, or
 download the Windows app from the [latest release](https://github.com/sillydabbit/dwrandomizer/releases/latest).
 The new options are mixed into the tabs where they fit best (Gameplay, Features, Shortcuts,
-Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.3.4`.
+Challenge, Cosmetic). The title screen of every ROM it makes reads `DABBIT EDITION 1.4.0`.
 
 For races, have everyone generate their seed on the same site - a ROM from this edition and one
 from the main randomizer won't match once any of the new options is on. Compare checksums before
@@ -197,6 +197,8 @@ These bugs from the main randomizer are fixed here:
   another at the same position on a different map until you went back to the overworld.
 - **Chests that could never be opened:** with Random Chest Locations and rotated dungeons on, a chest
   rotated into a dungeon's top-left corner always looked opened, so its item could not be taken.
+- **Continuing a save while cursed:** the King now turns you out of the castle, as he already did when you
+  died or walked back in. Before, you could start the game in the throne room with a curse.
 
 ## Known Issues ##
 
