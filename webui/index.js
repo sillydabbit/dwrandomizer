@@ -373,8 +373,7 @@ function setup_ui() {
     ui.addTriOption('Challenge',  1, 13, 0, 'Treasure Guards',
         'Important items will have a mid-level monster guarding them.');
     ui.addTriOption('Challenge', 10,  8, 4, 'Oops All Treasure Guards',
-        'Chests and search spots with items will have a mid-level monster ' +
-        'guarding them.');
+        'Chests and search spots with items are guarded.');
     ui.addTriOption('Challenge',  3, 10, 0, 'Big Swamp',
         'Approximately 60% of the overworld will be poisonous swamp.');
     ui.addTriOption('Challenge',  5, 10, 2, 'Randomly Rotate/Mirror Dungeons',
@@ -388,8 +387,7 @@ function setup_ui() {
         'Enter Charlock early. Use the Drop to reach the Dragonlord.');
     disabledBy(openCharlock, throneBridge);
     ui.addTriOption('Challenge',  8, 11, 2, "Progressive Equipment",
-        "Equipment must be acquired in order. Erdrick's gear will never " +
-        "appear in the Throne Room.");
+        'Equipment must be acquired in order.');
 
     ui.addTriOption('Cosmetic',  6, 11, 6, 'Modern Spell Names',
         'Use spell names from more recent DQ releases.');
