@@ -65,10 +65,13 @@ endif()
 if (EMSCRIPTEN)
     add_executable(dwrandomizer ${SOURCE_FILES})
     target_link_libraries(dwrandomizer m)
+    # The default stack is 64 KB and dwr_randomize() needs nearly all of it (the
+    # ROM and map structures live there); past it, seeds fail or crash the page.
     target_link_options(dwrandomizer PRIVATE
         "SHELL:
         -s EXPORTED_FUNCTIONS='_dwr_randomize,_sprite_name,_version'
         -s EXPORTED_RUNTIME_METHODS='ccall,cwrap'
+        -s STACK_SIZE=1MB
         -s WASM_BIGINT")
     file(REMOVE_RECURSE                                        ${CMAKE_BINARY_DIR}/release/)
     file(MAKE_DIRECTORY                                        ${CMAKE_BINARY_DIR}/release/)
