@@ -204,10 +204,9 @@ function addMapOption(spoilerLog) {
 /**
  * Shows an option in its own row directly below another one, greyed out while
  * the one above is off (ticked or random turns it on). It is used for Stair
- * Shuffle's Hard Mode, which sits below Stair Shuffle in the bottom row of the
- * Gameplay tab: that tab has six rows, so it takes the space under the last
- * one instead of a cell of its own. A greyed-out option keeps its setting; the
- * randomizer ignores Hard Mode when Stair Shuffle is off or rolls off.
+ * Shuffle's Hard Mode, so leave the cell below Stair Shuffle empty. A
+ * greyed-out option keeps its setting; the randomizer ignores Hard Mode when
+ * Stair Shuffle is off or rolls off.
  *
  * @param above The option it belongs to
  * @param input The option to move below it
@@ -259,17 +258,17 @@ function setup_ui() {
         'Player statistical growth at each level will be randomized.');
     ui.addTriOption('Gameplay',  6,  0, 0, 'Random Map',
         'The overworld map will be randomly generated.');
-    ui.addTriOption('Gameplay',  8,  1, 6, 'Random Spell Learning',
+    ui.addTriOption('Gameplay',  1,  1, 6, 'Random Spell Learning',
         'The order and level you learn spells will be random.');
-    ui.addTriOption('Gameplay',  1,  1, 4, 'Random Weapon Shops',
+    ui.addTriOption('Gameplay',  3,  1, 4, 'Random Weapon Shops',
         'The weapons available in each shop will be randomized.');
-    ui.addTriOption('Gameplay',  3,  1, 2, 'Random Weapon Prices',
+    ui.addTriOption('Gameplay',  5,  1, 2, 'Random Weapon Prices',
         'Pretty self-explanatory.');
-    ui.addTriOption('Gameplay',  5,  1, 0, 'Random XP Requirements',
+    ui.addTriOption('Gameplay',  7,  1, 0, 'Random XP Requirements',
         'Experience requirements for each level will be randomized.');
-    ui.addTriOption('Gameplay',  7,  2, 6, 'Heal/Hurt Before "More"',
+    ui.addTriOption('Gameplay',  9,  2, 6, 'Heal/Hurt Before "More"',
         'HEAL must come before HEALMORE; HURT before HURTMORE.');
-    let stairShuffle = ui.addTriOption('Gameplay', 10,  2, 2, 'Stair Shuffle',
+    let stairShuffle = ui.addTriOption('Gameplay',  8,  2, 2, 'Stair Shuffle',
         'Where stairs take you inside dungeons will be randomized.');
     let hardMode = ui.addTriOption('Gameplay', 11, 12, 6, 'Hard Mode',
         'Cave entrances can lead to any dungeon floor.');
