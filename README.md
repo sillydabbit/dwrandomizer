@@ -57,11 +57,12 @@ step before the fight starts, so they don't walk out of step afterwards.
 #### Move Rainbow Bridge ####
 *Challenge tab*
 
-You can walk into Charlock from the start, but one of the bridges on the Dragonlord's floor is gone. Use
-the Rainbow Drop at the gap in the garden to bring it back and reach him.
+You can walk into Charlock from the start, like in Open Charlock, but the first bridge on the
+Dragonlord's floor is gone. You still have to collect the quest items and use the Rainbow Drop at the gap
+in the garden to bring it back and reach him.
 
 This puts nearly all of Charlock's chests in play: the Stones, the Harp and Erdrick's Token can be in any of
-them, so you may have to go in early. They are never in the one spot behind the missing bridge, though
+them, so you may have to go in early. They are never in the beach chest behind the missing bridge, though
 Erdrick's Sword or Armor still can be. It works with Short Charlock and Stair Shuffle. Open Charlock takes
 the Rainbow Drop out of the game, so this does nothing with it on.
 
@@ -90,32 +91,44 @@ into a connected dungeon. Permanent Torch and Permanent Radiant both override th
 #### Auto Save ####
 *Features tab*
 
-Saves your game to the third adventure log every 16 steps, so a power failure costs a few
-seconds of play instead of everything since your last visit to the King. To pick the game back up,
+Saves your game to the third adventure log every 16 steps, so a hardware issue or a power failure
+costs a few seconds of play instead of everything since your last visit to the King. To pick the game back up,
 continue from **AUTO SAVE** on the adventure log menu. You start in Tantegel, as with any other save,
 and the King goes back to saving in your own log, as always. If you were cursed, he turns you out of
 the castle.
 
 **Continuing from AUTO SAVE costs half your gold**, so that switching the power off isn't a free way
-home after a gold grind. Your HP, MP, experience and items come back as they were, and continuing
+home after a gold grind. It doesn't count as a death. Your HP, MP, experience and items come back as they were, and continuing
 from your own log is still free. The **OTHER STATS** page at the end shows **AUTO SAVE** and how many
 times you continued from it, in place of your level. If you never did, the page doesn't change.
 
 The third log is taken by the auto save, so new games can only use the first two, and the auto save is
 always of the last game you played. It doesn't change the seed: everything is in the same place and the
-checksum matches with it on or off.
+checksum matches with it on or off. Inspired by and picked up from mcgrew's unreleased autosave feature.
 
 #### Winter Theme ####
 *Cosmetic tab*
 
 Covers the world in snow. It's only a different look: the seed and the checksum are the same with it on
-or off, and it works with every hero sprite, including one already patched into your ROM.
+or off, and it can be combined with Alternate Theme.
+
+Two issues with the original patch are fixed here: custom hero sprites keep their own colors, including
+one already patched into your ROM, and the water and ice stay the right color after you use the Rainbow
+Drop.
 
 #### Alternate Theme ####
 *Cosmetic tab*
 
 New graphics for the forests, doors, barriers, shop and inn signs, town walls and a few other parts of
-the map. It's only a different look: the seed and the checksum are the same with it on or off.
+the map - the same tileset several community members already use. It's only a different look: the seed and
+the checksum are the same with it on or off, and it can be combined with Winter Theme.
+
+#### Longer flag strings ####
+*Always on*
+
+Flag strings can now be 32 characters instead of 24. The old 24 had almost no room left for new options;
+the longer string fits Auto Save, Move Rainbow Bridge and the two themes, and leaves room for more. It only
+gets longer when one of those is on, and your old flag strings still work.
 
 #### Spoiler Log ####
 *Cosmetic tab*
@@ -198,7 +211,8 @@ These bugs from the main randomizer are fixed here:
 - **Chests that could never be opened:** with Random Chest Locations and rotated dungeons on, a chest
   rotated into a dungeon's top-left corner always looked opened, so its item could not be taken.
 - **Continuing a save while cursed:** the King now turns you out of the castle, as he already did when you
-  died or walked back in. Before, you could start the game in the throne room with a curse.
+  died or walked back in. Before, a hero who put on a cursed item inside Tantegel and saved could reload
+  in the throne room and roam the castle freely.
 
 ## Known Issues ##
 
